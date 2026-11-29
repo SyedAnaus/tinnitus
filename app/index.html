@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NOVA-T</title>
+  <meta name="description" content="Science fair prototype: an adaptive AI interview that helps audiologists understand which type of tinnitus a patient has.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23f3701e'/%3E%3Cpath d='M8 16h2M12 11v10M16 7v18M20 12v8M24 15v2' stroke='%23161513' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <script>
+    // Theme before first paint: the saved choice, otherwise the dark "studio" theme.
+    try { document.documentElement.dataset.theme = localStorage.getItem("nova-t-theme") || "dark"; } catch { document.documentElement.dataset.theme = "dark"; }
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="var(--signal)"/><path d="M8 16h2M12 11v10M16 7v18M20 12v8M24 15v2" stroke="var(--on-signal)" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <span>NOVA-T</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#/interview">Interview</a>
+      <a href="#/measure">Measure</a>
+      <a href="#/summary">Clinician summary</a>
+      <a href="#/types">Tinnitus types</a>
+      <a href="#/about">How it works</a>
+    </nav>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch light or dark theme"></button>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="footer">
+    Science fair prototype for education and demonstration. It is not a medical device and does not diagnose or treat any condition.
+    If you are worried about your hearing or tinnitus, talk to a doctor or audiologist.
+  </footer>
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+</body>
+</html>

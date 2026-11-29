@@ -1,0 +1,12 @@
+{
+  "name": "nova-t",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Science fair project: an adaptive AI interview that helps audiologists understand which type of tinnitus a patient has",
+  "scripts": {
+    "test": "node --test \"tests/js/*.test.js\"",
+    "serve": "python -m http.server 8000 --directory app",
+    "simulate:hearing": "node analysis/simulate_hearing_test.mjs"
+  }
+}
