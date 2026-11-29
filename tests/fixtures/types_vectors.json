@@ -1,0 +1,2328 @@
+{
+ "vectors": [
+  {
+   "age": 42.0,
+   "answers": {
+    "sex": "male",
+    "firearm_rounds": "none",
+    "tinnitus_loud_only": "no",
+    "frustration": "never",
+    "tinnitus_problem": "small"
+   },
+   "asked": [
+    "sex",
+    "firearm_rounds",
+    "tinnitus_loud_only",
+    "frustration",
+    "tinnitus_problem"
+   ],
+   "posterior": [
+    0.559141318507758,
+    0.032470615411108794,
+    0.07558520060293032,
+    0.3059578605842076,
+    0.016650130055752124,
+    0.01019487483824305
+   ],
+   "gains": {
+    "hearing_self": 0.19867424590416727,
+    "quiet_room": 0.11153273024657895,
+    "noise_difficulty": 0.11124947873496494,
+    "ear_infections": 0.007207532896102098,
+    "tinnitus_duration": 0.0844581223464842,
+    "tinnitus_frequency": 0.1474369748655402,
+    "tinnitus_sleep": 0.008854935118789431,
+    "work_noise_years": 0.1704832314260929,
+    "leisure_noise": 0.017284061517523597
+   },
+   "hearing_loss": 0.10846999440432117,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "excellent",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "always",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "small",
+     "firearm_rounds": "none",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "firearm_rounds",
+     "work_noise_years",
+     "tinnitus_frequency",
+     "frustration",
+     "tinnitus_duration"
+    ]
+   }
+  },
+  {
+   "age": 73.0,
+   "answers": {
+    "sex": "female",
+    "tinnitus_frequency": "always",
+    "work_noise_years": "none",
+    "tinnitus_problem": "moderate",
+    "tinnitus_loud_only": "yes",
+    "ear_infections": "no",
+    "tinnitus_duration": "10y",
+    "noise_difficulty": "half",
+    "tinnitus_sleep": "yes",
+    "firearm_rounds": "none",
+    "hearing_self": "little",
+    "frustration": "seldom"
+   },
+   "asked": [
+    "sex",
+    "tinnitus_frequency",
+    "work_noise_years",
+    "tinnitus_problem",
+    "tinnitus_loud_only",
+    "ear_infections",
+    "tinnitus_duration",
+    "noise_difficulty",
+    "tinnitus_sleep",
+    "firearm_rounds",
+    "hearing_self",
+    "frustration"
+   ],
+   "posterior": [
+    2.0484675626147533e-05,
+    0.01425386802486728,
+    0.16376319556663382,
+    7.195174457457836e-05,
+    0.818887393381488,
+    0.003003106606810263
+   ],
+   "gains": {
+    "quiet_room": 0.15735144159594727,
+    "leisure_noise": 0.0075035183370431024
+   },
+   "hearing_loss": 0.8542364128500515,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "little",
+     "quiet_room": "normal_voice",
+     "noise_difficulty": "half",
+     "frustration": "seldom",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "always",
+     "tinnitus_loud_only": "yes",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "moderate",
+     "firearm_rounds": "none",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "quiet_room",
+     "noise_difficulty",
+     "firearm_rounds"
+    ]
+   }
+  },
+  {
+   "age": 36.0,
+   "answers": {
+    "sex": "male"
+   },
+   "asked": [
+    "sex"
+   ],
+   "posterior": [
+    0.49939361871724336,
+    0.3014299208373647,
+    0.0015389456909780156,
+    0.11907469617087764,
+    0.00934498891516523,
+    0.06921782966837108
+   ],
+   "gains": {
+    "hearing_self": 0.4364841442016367,
+    "quiet_room": 0.3121275617124828,
+    "noise_difficulty": 0.3750797876345713,
+    "frustration": 0.4602912079028638,
+    "ear_infections": 0.0188574128904071,
+    "tinnitus_duration": 0.08820801550285973,
+    "tinnitus_frequency": 0.15683024510376486,
+    "tinnitus_loud_only": 0.009687428063798187,
+    "tinnitus_sleep": 0.027947524674929003,
+    "tinnitus_problem": 0.1130072316480657,
+    "firearm_rounds": 0.11374609177951678,
+    "work_noise_years": 0.13786044392005925,
+    "leisure_noise": 0.005537731602981211
+   },
+   "hearing_loss": 0.10439471071353432,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "good",
+     "quiet_room": "whisper",
+     "noise_difficulty": "always",
+     "frustration": "seldom",
+     "ear_infections": "yes",
+     "tinnitus_duration": "lt3m",
+     "tinnitus_frequency": "rarely",
+     "tinnitus_loud_only": "yes",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "moderate",
+     "firearm_rounds": "none",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "frustration",
+     "hearing_self",
+     "noise_difficulty",
+     "quiet_room",
+     "tinnitus_problem"
+    ]
+   }
+  },
+  {
+   "age": 46.0,
+   "answers": {
+    "sex": "female",
+    "tinnitus_frequency": "rarely",
+    "noise_difficulty": "never"
+   },
+   "asked": [
+    "sex",
+    "tinnitus_frequency",
+    "noise_difficulty"
+   ],
+   "posterior": [
+    0.8048173888496696,
+    0.014052825865931809,
+    0.15926344477960527,
+    0.002672814974356686,
+    0.019130712154350867,
+    6.281337608587765e-05
+   ],
+   "gains": {
+    "hearing_self": 0.12837652486307494,
+    "quiet_room": 0.0790286737172533,
+    "frustration": 0.08492816100407774,
+    "ear_infections": 0.00431385215861857,
+    "tinnitus_duration": 0.022201275887042127,
+    "tinnitus_loud_only": 0.009164547737884443,
+    "tinnitus_sleep": 0.008421889681784922,
+    "tinnitus_problem": 0.029613888798107335,
+    "firearm_rounds": 0.03646015904247901,
+    "work_noise_years": 0.031819847324055184,
+    "leisure_noise": 0.020540050376298802
+   },
+   "hearing_loss": 0.05948883543607108,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "excellent",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "yes",
+     "tinnitus_duration": "lt3m",
+     "tinnitus_frequency": "rarely",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "no_problem",
+     "firearm_rounds": "100to999",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "tinnitus_frequency"
+    ]
+   }
+  },
+  {
+   "age": 72.0,
+   "answers": {
+    "sex": "female",
+    "ear_infections": "no",
+    "frustration": "seldom",
+    "tinnitus_loud_only": "no",
+    "tinnitus_problem": "small",
+    "tinnitus_sleep": "no",
+    "tinnitus_frequency": "always",
+    "hearing_self": "good",
+    "firearm_rounds": "lt100",
+    "noise_difficulty": "half",
+    "tinnitus_duration": "10y"
+   },
+   "asked": [
+    "sex",
+    "ear_infections",
+    "frustration",
+    "tinnitus_loud_only",
+    "tinnitus_problem",
+    "tinnitus_sleep",
+    "tinnitus_frequency",
+    "hearing_self",
+    "firearm_rounds",
+    "noise_difficulty",
+    "tinnitus_duration"
+   ],
+   "posterior": [
+    0.0008987773319099381,
+    0.008987181490163032,
+    0.608055100199635,
+    0.009637188661652585,
+    0.37031357644225305,
+    0.0021081758743861844
+   ],
+   "gains": {
+    "quiet_room": 0.2870069049768589,
+    "work_noise_years": 0.021978069625018692,
+    "leisure_noise": 0.014447065118253777
+   },
+   "hearing_loss": 0.5759828822991717,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "good",
+     "quiet_room": "normal_voice",
+     "noise_difficulty": "half",
+     "frustration": "seldom",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "always",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "small",
+     "firearm_rounds": "lt100",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "quiet_room",
+     "noise_difficulty",
+     "firearm_rounds"
+    ]
+   }
+  },
+  {
+   "age": 54.0,
+   "answers": {
+    "sex": "female",
+    "work_noise_years": "none",
+    "tinnitus_problem": "small",
+    "hearing_self": "excellent",
+    "leisure_noise": "no",
+    "tinnitus_loud_only": "no",
+    "quiet_room": "whisper"
+   },
+   "asked": [
+    "sex",
+    "work_noise_years",
+    "tinnitus_problem",
+    "hearing_self",
+    "leisure_noise",
+    "tinnitus_loud_only",
+    "quiet_room"
+   ],
+   "posterior": [
+    0.7387977003729946,
+    0.0038643019428845748,
+    0.25197428136222805,
+    0.0019337494886298707,
+    0.0034243215404513375,
+    5.645292811777582e-06
+   ],
+   "gains": {
+    "noise_difficulty": 0.0342791792888395,
+    "frustration": 0.03896214833630551,
+    "ear_infections": 0.0034292470777196327,
+    "tinnitus_duration": 0.02452510228777316,
+    "tinnitus_frequency": 0.11011164478750635,
+    "tinnitus_sleep": 0.008146180088623556,
+    "firearm_rounds": 0.04614520191023974
+   },
+   "hearing_loss": 0.07487414972878864,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "excellent",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "3to12m",
+     "tinnitus_frequency": "always",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "small",
+     "firearm_rounds": "none",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "tinnitus_frequency",
+     "frustration",
+     "firearm_rounds",
+     "work_noise_years"
+    ]
+   }
+  },
+  {
+   "age": 44.0,
+   "answers": {
+    "sex": "female",
+    "tinnitus_sleep": "yes",
+    "leisure_noise": "no",
+    "tinnitus_loud_only": "no",
+    "tinnitus_frequency": "daily",
+    "tinnitus_problem": "no_problem",
+    "hearing_self": "little",
+    "tinnitus_duration": "5to9y",
+    "noise_difficulty": "never",
+    "quiet_room": "whisper",
+    "work_noise_years": "5to14y"
+   },
+   "asked": [
+    "sex",
+    "tinnitus_sleep",
+    "leisure_noise",
+    "tinnitus_loud_only",
+    "tinnitus_frequency",
+    "tinnitus_problem",
+    "hearing_self",
+    "tinnitus_duration",
+    "noise_difficulty",
+    "quiet_room",
+    "work_noise_years"
+   ],
+   "posterior": [
+    0.3210723625442526,
+    0.07617858612689396,
+    0.529982608973556,
+    0.05268381780185121,
+    0.019861318000667476,
+    0.00022130655277896594
+   ],
+   "gains": {
+    "frustration": 0.18072511935402225,
+    "ear_infections": 0.013438339744581196,
+    "firearm_rounds": 0.12824005931098004,
+    "work_very_loud": 0.08052774857989098
+   },
+   "hearing_loss": 0.16816009631435574,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "little",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "5to9y",
+     "tinnitus_frequency": "daily",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "no_problem",
+     "firearm_rounds": "none",
+     "work_noise_years": "5to14y",
+     "work_very_loud": "no",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "noise_difficulty",
+     "tinnitus_frequency",
+     "firearm_rounds",
+     "quiet_room"
+    ]
+   }
+  },
+  {
+   "age": 62.0,
+   "answers": {
+    "sex": "male",
+    "firearm_rounds": "100to999",
+    "hearing_self": "good",
+    "tinnitus_sleep": "no",
+    "ear_infections": "no",
+    "noise_difficulty": "never",
+    "leisure_noise": "no",
+    "quiet_room": "whisper",
+    "tinnitus_frequency": "weekly",
+    "tinnitus_duration": "3to12m"
+   },
+   "asked": [
+    "sex",
+    "firearm_rounds",
+    "hearing_self",
+    "tinnitus_sleep",
+    "ear_infections",
+    "noise_difficulty",
+    "leisure_noise",
+    "quiet_room",
+    "tinnitus_frequency",
+    "tinnitus_duration"
+   ],
+   "posterior": [
+    0.2525060832723284,
+    0.002529812215663165,
+    0.029082257054924177,
+    0.7153813311935242,
+    6.196101802261634e-05,
+    0.00043855524553757067
+   ],
+   "gains": {
+    "frustration": 0.024293770925618907,
+    "tinnitus_loud_only": 0.010647215675078758,
+    "tinnitus_problem": 0.007456712258442133,
+    "work_noise_years": 0.13232945406557706
+   },
+   "hearing_loss": 0.38443036510137824,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "good",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "3to12m",
+     "tinnitus_frequency": "weekly",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "small",
+     "firearm_rounds": "100to999",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "firearm_rounds",
+     "work_noise_years",
+     "tinnitus_frequency",
+     "tinnitus_duration",
+     "noise_difficulty"
+    ]
+   }
+  },
+  {
+   "age": 55.0,
+   "answers": {
+    "sex": "male",
+    "frustration": "usually",
+    "leisure_noise": "no",
+    "tinnitus_frequency": "rarely"
+   },
+   "asked": [
+    "sex",
+    "frustration",
+    "leisure_noise",
+    "tinnitus_frequency"
+   ],
+   "posterior": [
+    0.1338153293362284,
+    0.46912300525830936,
+    0.004491668778116988,
+    0.17986285456946574,
+    0.06920987654677516,
+    0.14349726551110448
+   ],
+   "gains": {
+    "hearing_self": 0.3734977282398,
+    "quiet_room": 0.24598211111891355,
+    "noise_difficulty": 0.3390383427727557,
+    "ear_infections": 0.02221006704910833,
+    "tinnitus_duration": 0.09257888160445038,
+    "tinnitus_loud_only": 0.015419332890734605,
+    "tinnitus_sleep": 0.023295533683892256,
+    "tinnitus_problem": 0.11246045068317878,
+    "firearm_rounds": 0.18102919513001914,
+    "work_noise_years": 0.15486868203234527
+   },
+   "hearing_loss": 0.43342500834767433,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "lot",
+     "quiet_room": "shout_or_more",
+     "noise_difficulty": "usually",
+     "frustration": "usually",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "rarely",
+     "tinnitus_loud_only": "yes",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "big",
+     "firearm_rounds": "100to999",
+     "work_noise_years": "5to14y",
+     "work_very_loud": "yes",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "firearm_rounds",
+     "noise_difficulty"
+    ]
+   }
+  },
+  {
+   "age": 56.0,
+   "answers": {
+    "sex": "female",
+    "tinnitus_problem": "big",
+    "tinnitus_frequency": "always",
+    "ear_infections": "yes",
+    "tinnitus_duration": "10y"
+   },
+   "asked": [
+    "sex",
+    "tinnitus_problem",
+    "tinnitus_frequency",
+    "ear_infections",
+    "tinnitus_duration"
+   ],
+   "posterior": [
+    0.032306514122320766,
+    0.10693162274289426,
+    0.2013000659554056,
+    0.004057294542722811,
+    0.5610545163361372,
+    0.09434998630051931
+   ],
+   "gains": {
+    "hearing_self": 0.33846286104720313,
+    "quiet_room": 0.22116626179671073,
+    "noise_difficulty": 0.2225564364347139,
+    "frustration": 0.2932258465301627,
+    "tinnitus_loud_only": 0.010659237856337267,
+    "tinnitus_sleep": 0.00846848424032709,
+    "firearm_rounds": 0.22268915791227606,
+    "work_noise_years": 0.14805955150857408,
+    "leisure_noise": 0.037007694872525754
+   },
+   "hearing_loss": 0.3974673622661692,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "little",
+     "quiet_room": "whisper",
+     "noise_difficulty": "half",
+     "frustration": "never",
+     "ear_infections": "yes",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "always",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "big",
+     "firearm_rounds": "none",
+     "work_noise_years": "15y",
+     "work_very_loud": "no",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "noise_difficulty",
+     "quiet_room",
+     "tinnitus_frequency",
+     "firearm_rounds"
+    ]
+   }
+  },
+  {
+   "age": 48.0,
+   "answers": {
+    "sex": "male",
+    "quiet_room": "whisper",
+    "work_very_loud": "yes",
+    "frustration": "never",
+    "tinnitus_duration": "10y",
+    "ear_infections": "no",
+    "noise_difficulty": "half",
+    "work_noise_years": "15y",
+    "tinnitus_loud_only": "no",
+    "tinnitus_problem": "moderate",
+    "leisure_noise": "yes",
+    "hearing_self": "good",
+    "tinnitus_sleep": "yes"
+   },
+   "asked": [
+    "sex",
+    "quiet_room",
+    "work_very_loud",
+    "frustration",
+    "tinnitus_duration",
+    "ear_infections",
+    "noise_difficulty",
+    "work_noise_years",
+    "tinnitus_loud_only",
+    "tinnitus_problem",
+    "leisure_noise",
+    "hearing_self",
+    "tinnitus_sleep"
+   ],
+   "posterior": [
+    0.00761245623606347,
+    0.010713208160152641,
+    0.002361124321398487,
+    0.9339565803366057,
+    8.142415337080386e-05,
+    0.04527520679240895
+   ],
+   "gains": {
+    "tinnitus_frequency": 0.0176914013909234,
+    "firearm_rounds": 0.01693651639367666
+   },
+   "hearing_loss": 0.16579002121752753,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "good",
+     "quiet_room": "whisper",
+     "noise_difficulty": "half",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "always",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "moderate",
+     "firearm_rounds": "100to999",
+     "work_noise_years": "15y",
+     "work_very_loud": "yes",
+     "leisure_noise": "yes"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "firearm_rounds",
+     "work_noise_years"
+    ]
+   }
+  },
+  {
+   "age": 50.0,
+   "answers": {
+    "sex": "female",
+    "tinnitus_problem": "big",
+    "leisure_noise": "no",
+    "quiet_room": "whisper",
+    "tinnitus_loud_only": "no",
+    "tinnitus_duration": "10y",
+    "tinnitus_frequency": "daily",
+    "work_noise_years": "none"
+   },
+   "asked": [
+    "sex",
+    "tinnitus_problem",
+    "leisure_noise",
+    "quiet_room",
+    "tinnitus_loud_only",
+    "tinnitus_duration",
+    "tinnitus_frequency",
+    "work_noise_years"
+   ],
+   "posterior": [
+    0.14768770512596835,
+    0.12243303906121837,
+    0.5627288255194195,
+    0.0042168588212094845,
+    0.1600986371945896,
+    0.002834934277594739
+   ],
+   "gains": {
+    "hearing_self": 0.32364054941337606,
+    "noise_difficulty": 0.2496835880338204,
+    "frustration": 0.3426569271270994,
+    "ear_infections": 0.025802420560772976,
+    "tinnitus_sleep": 0.011349946408889977,
+    "firearm_rounds": 0.08400397780060409
+   },
+   "hearing_loss": 0.09243891176951491,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "good",
+     "quiet_room": "whisper",
+     "noise_difficulty": "usually",
+     "frustration": "seldom",
+     "ear_infections": "yes",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "daily",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "big",
+     "firearm_rounds": "lt100",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "noise_difficulty",
+     "quiet_room",
+     "tinnitus_frequency",
+     "work_noise_years",
+     "firearm_rounds",
+     "leisure_noise"
+    ]
+   }
+  },
+  {
+   "age": 44.0,
+   "answers": {
+    "sex": "female"
+   },
+   "asked": [
+    "sex"
+   ],
+   "posterior": [
+    0.3367283794018014,
+    0.23999097646188827,
+    0.24682701678364785,
+    0.0048875626912171875,
+    0.16495113316786006,
+    0.006614931493585332
+   ],
+   "gains": {
+    "hearing_self": 0.438440689621316,
+    "quiet_room": 0.314210079544736,
+    "noise_difficulty": 0.33293967863174667,
+    "frustration": 0.43366343911949246,
+    "ear_infections": 0.02458762383316282,
+    "tinnitus_duration": 0.04368277661840425,
+    "tinnitus_frequency": 0.1432726078975055,
+    "tinnitus_loud_only": 0.017730761591573607,
+    "tinnitus_sleep": 0.020962604059630685,
+    "tinnitus_problem": 0.08529418269755018,
+    "firearm_rounds": 0.08573036057750838,
+    "work_noise_years": 0.08239317213245556,
+    "leisure_noise": 0.03654175569258733
+   },
+   "hearing_loss": 0.12105201719465647,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "good",
+     "quiet_room": "normal_voice",
+     "noise_difficulty": "half",
+     "frustration": "seldom",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "monthly",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "small",
+     "firearm_rounds": "lt100",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "noise_difficulty",
+     "quiet_room",
+     "tinnitus_frequency",
+     "work_noise_years",
+     "firearm_rounds"
+    ]
+   }
+  },
+  {
+   "age": 58.0,
+   "answers": {
+    "sex": "female",
+    "work_noise_years": "none",
+    "quiet_room": "whisper",
+    "leisure_noise": "no",
+    "tinnitus_frequency": "rarely"
+   },
+   "asked": [
+    "sex",
+    "work_noise_years",
+    "quiet_room",
+    "leisure_noise",
+    "tinnitus_frequency"
+   ],
+   "posterior": [
+    0.6275553506561969,
+    0.05755562906878871,
+    0.2732455416680094,
+    0.0011972719768525008,
+    0.040356886524526556,
+    8.932010562595681e-05
+   ],
+   "gains": {
+    "hearing_self": 0.2328298930104189,
+    "noise_difficulty": 0.14688855237779075,
+    "frustration": 0.19443061112448556,
+    "ear_infections": 0.010443440308910201,
+    "tinnitus_duration": 0.032850803870062784,
+    "tinnitus_loud_only": 0.014674523498812375,
+    "tinnitus_sleep": 0.014299765472800985,
+    "tinnitus_problem": 0.05113539580407833,
+    "firearm_rounds": 0.055300735610664065
+   },
+   "hearing_loss": 0.15647195145020218,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "excellent",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "rarely",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "moderate",
+     "firearm_rounds": "none",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "tinnitus_frequency"
+    ]
+   }
+  },
+  {
+   "age": 41.0,
+   "answers": {
+    "sex": "male",
+    "hearing_self": "excellent",
+    "work_noise_years": "lt1y",
+    "ear_infections": "no",
+    "tinnitus_loud_only": "no",
+    "work_very_loud": "no"
+   },
+   "asked": [
+    "sex",
+    "hearing_self",
+    "work_noise_years",
+    "ear_infections",
+    "tinnitus_loud_only",
+    "work_very_loud"
+   ],
+   "posterior": [
+    0.751288534186867,
+    0.008028652333114462,
+    0.033262233746252125,
+    0.20426779726611938,
+    0.0016147183270891587,
+    0.0015380641405578752
+   ],
+   "gains": {
+    "quiet_room": 0.03942786580036273,
+    "noise_difficulty": 0.03826398408540099,
+    "frustration": 0.043285429561099154,
+    "tinnitus_duration": 0.06386877599896512,
+    "tinnitus_frequency": 0.11268327728760186,
+    "tinnitus_sleep": 0.0030739311065373087,
+    "tinnitus_problem": 0.011937865480998955,
+    "firearm_rounds": 0.12670572494641108,
+    "leisure_noise": 0.00824643641059275
+   },
+   "hearing_loss": 0.06270726807880628,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "excellent",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "lt3m",
+     "tinnitus_frequency": "rarely",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "no_problem",
+     "firearm_rounds": "lt100",
+     "work_noise_years": "lt1y",
+     "work_very_loud": "no",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "firearm_rounds",
+     "work_noise_years",
+     "tinnitus_frequency"
+    ]
+   }
+  },
+  {
+   "age": 54.0,
+   "answers": {
+    "sex": "male",
+    "tinnitus_loud_only": "no",
+    "hearing_self": "good",
+    "noise_difficulty": "never",
+    "frustration": "never"
+   },
+   "asked": [
+    "sex",
+    "tinnitus_loud_only",
+    "hearing_self",
+    "noise_difficulty",
+    "frustration",
+    "ear_infections"
+   ],
+   "posterior": [
+    0.4602328652866744,
+    0.0008826065095072734,
+    0.03668266113317791,
+    0.5017918573815052,
+    0.0002315931340202003,
+    0.00017841655511494764
+   ],
+   "gains": {
+    "quiet_room": 0.02742265406361777,
+    "tinnitus_duration": 0.09078378973731027,
+    "tinnitus_frequency": 0.1434650167156586,
+    "tinnitus_sleep": 0.002178540172741217,
+    "tinnitus_problem": 0.008976112107577094,
+    "firearm_rounds": 0.19213769981035855,
+    "work_noise_years": 0.17349648564237752,
+    "leisure_noise": 0.01096320926894756
+   },
+   "hearing_loss": 0.2426026094932662,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "good",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "weekly",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "no_problem",
+     "firearm_rounds": "1000plus",
+     "work_noise_years": "15y",
+     "work_very_loud": "yes",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "firearm_rounds",
+     "work_noise_years"
+    ]
+   }
+  },
+  {
+   "age": 76.0,
+   "answers": {
+    "sex": "male",
+    "leisure_noise": "no",
+    "tinnitus_duration": "10y",
+    "frustration": "half",
+    "work_noise_years": "none",
+    "tinnitus_sleep": "no",
+    "noise_difficulty": "usually",
+    "quiet_room": "normal_voice"
+   },
+   "asked": [
+    "sex",
+    "leisure_noise",
+    "tinnitus_duration",
+    "frustration",
+    "work_noise_years",
+    "tinnitus_sleep",
+    "noise_difficulty",
+    "quiet_room"
+   ],
+   "posterior": [
+    3.5226871095298776e-05,
+    0.018833612359062973,
+    0.002536803334929985,
+    0.007292905373036575,
+    0.27421746083888254,
+    0.6970839912229927
+   ],
+   "gains": {
+    "hearing_self": 0.0569577713707059,
+    "ear_infections": 0.002968749877821697,
+    "tinnitus_frequency": 0.049899899763726996,
+    "tinnitus_loud_only": 0.0008770638937245501,
+    "tinnitus_problem": 0.06426516291034179,
+    "firearm_rounds": 0.33757766170815784
+   },
+   "hearing_loss": 0.9459261126550571,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "moderate",
+     "quiet_room": "normal_voice",
+     "noise_difficulty": "usually",
+     "frustration": "half",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "always",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "no_problem",
+     "firearm_rounds": "1000plus",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "frustration",
+     "firearm_rounds"
+    ]
+   }
+  },
+  {
+   "age": 59.0,
+   "answers": {
+    "sex": "male",
+    "leisure_noise": "no",
+    "tinnitus_frequency": "weekly",
+    "firearm_rounds": "none",
+    "quiet_room": "normal_voice"
+   },
+   "asked": [
+    "sex",
+    "leisure_noise",
+    "tinnitus_frequency",
+    "firearm_rounds",
+    "quiet_room"
+   ],
+   "posterior": [
+    0.05623197705820016,
+    0.6382250025786567,
+    0.025146435486796227,
+    0.07127956058941315,
+    0.0726296787366029,
+    0.13648734555033093
+   ],
+   "gains": {
+    "hearing_self": 0.26512521934915845,
+    "noise_difficulty": 0.21177354862718145,
+    "frustration": 0.25993024616357463,
+    "ear_infections": 0.01547095078175964,
+    "tinnitus_duration": 0.07555355314281975,
+    "tinnitus_loud_only": 0.012170497448791284,
+    "tinnitus_sleep": 0.012726888464412278,
+    "tinnitus_problem": 0.0745752889800777,
+    "work_noise_years": 0.1341534095629393
+   },
+   "hearing_loss": 0.6343583325534987,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "little",
+     "quiet_room": "normal_voice",
+     "noise_difficulty": "usually",
+     "frustration": "never",
+     "ear_infections": "yes",
+     "tinnitus_duration": "lt3m",
+     "tinnitus_frequency": "weekly",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "moderate",
+     "firearm_rounds": "none",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "noise_difficulty",
+     "quiet_room",
+     "firearm_rounds",
+     "work_noise_years",
+     "tinnitus_frequency",
+     "tinnitus_problem"
+    ]
+   }
+  },
+  {
+   "age": 52.0,
+   "answers": {
+    "sex": "female",
+    "work_noise_years": "1to4y",
+    "noise_difficulty": "half",
+    "quiet_room": "whisper",
+    "leisure_noise": "no",
+    "tinnitus_problem": "small",
+    "work_very_loud": "yes",
+    "tinnitus_frequency": "rarely",
+    "ear_infections": "no",
+    "tinnitus_loud_only": "no",
+    "frustration": "seldom",
+    "hearing_self": "good",
+    "firearm_rounds": "none",
+    "tinnitus_duration": "1to4y"
+   },
+   "asked": [
+    "sex",
+    "work_noise_years",
+    "noise_difficulty",
+    "quiet_room",
+    "leisure_noise",
+    "tinnitus_problem",
+    "work_very_loud",
+    "tinnitus_frequency",
+    "ear_infections",
+    "tinnitus_loud_only",
+    "frustration",
+    "hearing_self",
+    "firearm_rounds",
+    "tinnitus_duration"
+   ],
+   "posterior": [
+    0.37158785359569596,
+    0.4469029526526513,
+    0.16607787499800947,
+    0.001424236929640315,
+    0.013998786535471295,
+    8.295288531639164e-06
+   ],
+   "gains": {
+    "tinnitus_sleep": 0.021661640176220187
+   },
+   "hearing_loss": 0.059677661691616986,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "good",
+     "quiet_room": "whisper",
+     "noise_difficulty": "half",
+     "frustration": "seldom",
+     "ear_infections": "no",
+     "tinnitus_duration": "1to4y",
+     "tinnitus_frequency": "rarely",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "small",
+     "firearm_rounds": "none",
+     "work_noise_years": "1to4y",
+     "work_very_loud": "yes",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "noise_difficulty",
+     "quiet_room",
+     "tinnitus_frequency",
+     "work_noise_years",
+     "tinnitus_problem",
+     "work_very_loud"
+    ]
+   }
+  },
+  {
+   "age": 51.0,
+   "answers": {
+    "sex": "female",
+    "firearm_rounds": "none",
+    "ear_infections": "no",
+    "hearing_self": "excellent"
+   },
+   "asked": [
+    "sex",
+    "firearm_rounds",
+    "ear_infections",
+    "hearing_self"
+   ],
+   "posterior": [
+    0.7076098034753744,
+    0.011136851390791002,
+    0.27310863696551035,
+    0.0012646665972643417,
+    0.006843286442792384,
+    3.6755128267612565e-05
+   ],
+   "gains": {
+    "quiet_room": 0.05289417512918548,
+    "noise_difficulty": 0.05048864039574563,
+    "frustration": 0.06142260887831652,
+    "tinnitus_duration": 0.026416661818872034,
+    "tinnitus_frequency": 0.11638935008222107,
+    "tinnitus_loud_only": 0.013600700547239053,
+    "tinnitus_sleep": 0.009293672518835172,
+    "tinnitus_problem": 0.03259204313341768,
+    "work_noise_years": 0.042372392278654636,
+    "leisure_noise": 0.030731641758818595
+   },
+   "hearing_loss": 0.07348197261185005,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "excellent",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "1to4y",
+     "tinnitus_frequency": "monthly",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "no_problem",
+     "firearm_rounds": "none",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "tinnitus_frequency",
+     "frustration"
+    ]
+   }
+  },
+  {
+   "age": 69.0,
+   "answers": {
+    "sex": "male",
+    "hearing_self": "good"
+   },
+   "asked": [
+    "sex",
+    "hearing_self"
+   ],
+   "posterior": [
+    0.10407029161457935,
+    0.07678619756266203,
+    0.1060322037697773,
+    0.632143827619942,
+    0.01700782041993264,
+    0.06395965901310666
+   ],
+   "gains": {
+    "quiet_room": 0.16714799131224178,
+    "noise_difficulty": 0.2122404506365989,
+    "frustration": 0.24752443415252445,
+    "ear_infections": 0.01410318092596885,
+    "tinnitus_duration": 0.06142626338660784,
+    "tinnitus_frequency": 0.0899530482712918,
+    "tinnitus_loud_only": 0.013477484880328738,
+    "tinnitus_sleep": 0.01526249969345228,
+    "tinnitus_problem": 0.06966107192880022,
+    "firearm_rounds": 0.22301643217616407,
+    "work_noise_years": 0.14362517511340323,
+    "leisure_noise": 0.025941092769012686
+   },
+   "hearing_loss": 0.6229700997701005,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "good",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "always",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "no_problem",
+     "firearm_rounds": "1000plus",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "firearm_rounds"
+    ]
+   }
+  },
+  {
+   "age": 71.0,
+   "answers": {
+    "sex": "male",
+    "tinnitus_loud_only": "no",
+    "noise_difficulty": "usually",
+    "tinnitus_duration": "10y",
+    "tinnitus_frequency": "daily",
+    "frustration": "never"
+   },
+   "asked": [
+    "sex",
+    "tinnitus_loud_only",
+    "noise_difficulty",
+    "tinnitus_duration",
+    "tinnitus_frequency",
+    "frustration"
+   ],
+   "posterior": [
+    0.002159132983101138,
+    0.004155122652445466,
+    0.05684675238685724,
+    0.7122394367099819,
+    0.029675106644775854,
+    0.19492444862283825
+   ],
+   "gains": {
+    "hearing_self": 0.2878017244126928,
+    "quiet_room": 0.24100393878994852,
+    "ear_infections": 0.010861620111446646,
+    "tinnitus_sleep": 0.024381079770053216,
+    "tinnitus_problem": 0.1194042395224928,
+    "firearm_rounds": 0.13004786363413734,
+    "work_noise_years": 0.07822054458713046,
+    "leisure_noise": 0.01827781441699572
+   },
+   "hearing_loss": 0.7162641211407725,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "good",
+     "quiet_room": "whisper",
+     "noise_difficulty": "usually",
+     "frustration": "never",
+     "ear_infections": "no",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "daily",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "moderate",
+     "firearm_rounds": "1000plus",
+     "work_noise_years": "15y",
+     "work_very_loud": "yes",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "frustration",
+     "firearm_rounds",
+     "noise_difficulty",
+     "hearing_self"
+    ]
+   }
+  },
+  {
+   "age": 54.0,
+   "answers": {
+    "sex": "female",
+    "tinnitus_problem": "small",
+    "ear_infections": "yes",
+    "tinnitus_sleep": "no"
+   },
+   "asked": [
+    "sex",
+    "tinnitus_problem",
+    "ear_infections",
+    "tinnitus_sleep"
+   ],
+   "posterior": [
+    0.3520380231874402,
+    0.27510492130782827,
+    0.15339739890722623,
+    0.004425387958349485,
+    0.21212221449044116,
+    0.002912054148714833
+   ],
+   "gains": {
+    "hearing_self": 0.4784770178360782,
+    "quiet_room": 0.3351605435580369,
+    "noise_difficulty": 0.34951314282732815,
+    "frustration": 0.4538516001869417,
+    "tinnitus_duration": 0.04521045836277393,
+    "tinnitus_frequency": 0.14211763847684789,
+    "tinnitus_loud_only": 0.013883505902438031,
+    "firearm_rounds": 0.07757721977775112,
+    "work_noise_years": 0.07443693985383693,
+    "leisure_noise": 0.029236088920716607
+   },
+   "hearing_loss": 0.24286602105715063,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "little",
+     "quiet_room": "normal_voice",
+     "noise_difficulty": "usually",
+     "frustration": "usually",
+     "ear_infections": "yes",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "always",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "small",
+     "firearm_rounds": "lt100",
+     "work_noise_years": "none",
+     "leisure_noise": "yes"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "tinnitus_frequency",
+     "firearm_rounds",
+     "work_noise_years"
+    ]
+   }
+  },
+  {
+   "age": 66.0,
+   "answers": {
+    "sex": "male",
+    "hearing_self": "little",
+    "ear_infections": "yes",
+    "tinnitus_problem": "no_problem",
+    "quiet_room": "whisper",
+    "work_very_loud": "yes",
+    "tinnitus_loud_only": "no",
+    "tinnitus_duration": "lt3m",
+    "tinnitus_frequency": "rarely",
+    "tinnitus_sleep": "no",
+    "work_noise_years": "5to14y"
+   },
+   "asked": [
+    "sex",
+    "hearing_self",
+    "ear_infections",
+    "tinnitus_problem",
+    "quiet_room",
+    "work_very_loud",
+    "tinnitus_loud_only",
+    "tinnitus_duration",
+    "tinnitus_frequency",
+    "tinnitus_sleep",
+    "work_noise_years"
+   ],
+   "posterior": [
+    0.2102976996765577,
+    0.10595061835444951,
+    0.012547022532864945,
+    0.6627523209815819,
+    0.0035736977563875635,
+    0.004878640698158322
+   ],
+   "gains": {
+    "noise_difficulty": 0.16355997596784255,
+    "frustration": 0.18650460402742386,
+    "firearm_rounds": 0.15863040963084618,
+    "leisure_noise": 0.005769503393824316
+   },
+   "hearing_loss": 0.6867199696310183,
+   "interview": {
+    "full_answers": {
+     "sex": "male",
+     "hearing_self": "little",
+     "quiet_room": "whisper",
+     "noise_difficulty": "never",
+     "frustration": "never",
+     "ear_infections": "yes",
+     "tinnitus_duration": "lt3m",
+     "tinnitus_frequency": "rarely",
+     "tinnitus_loud_only": "no",
+     "tinnitus_sleep": "no",
+     "tinnitus_problem": "no_problem",
+     "firearm_rounds": "lt100",
+     "work_noise_years": "5to14y",
+     "work_very_loud": "yes",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "hearing_self",
+     "frustration",
+     "noise_difficulty",
+     "firearm_rounds",
+     "work_noise_years"
+    ]
+   }
+  },
+  {
+   "age": 29.0,
+   "answers": {
+    "sex": "female",
+    "tinnitus_problem": "small",
+    "hearing_self": "excellent",
+    "quiet_room": "whisper",
+    "tinnitus_frequency": "rarely"
+   },
+   "asked": [
+    "sex",
+    "tinnitus_problem",
+    "hearing_self",
+    "quiet_room",
+    "tinnitus_frequency"
+   ],
+   "posterior": [
+    0.9942129534448687,
+    0.003113631700375929,
+    0.0022796524908757746,
+    0.00024144579210654763,
+    0.0001519428679359112,
+    3.737038373784698e-07
+   ],
+   "gains": {
+    "noise_difficulty": 0.005659618570961637,
+    "frustration": 0.007812055168256449,
+    "ear_infections": 0.00028107515011669554,
+    "tinnitus_duration": 0.0007135350287719375,
+    "tinnitus_loud_only": 0.00019427868341086174,
+    "tinnitus_sleep": 0.00044987687992419784,
+    "firearm_rounds": 0.0007314613635558131,
+    "work_noise_years": 0.0011518535039726288,
+    "leisure_noise": 0.00035960499132580565
+   },
+   "hearing_loss": 0.006928318037927775,
+   "interview": {
+    "full_answers": {
+     "sex": "female",
+     "hearing_self": "excellent",
+     "quiet_room": "whisper",
+     "noise_difficulty": "seldom",
+     "frustration": "never",
+     "ear_infections": "yes",
+     "tinnitus_duration": "10y",
+     "tinnitus_frequency": "rarely",
+     "tinnitus_loud_only": "yes",
+     "tinnitus_sleep": "yes",
+     "tinnitus_problem": "small",
+     "firearm_rounds": "none",
+     "work_noise_years": "none",
+     "leisure_noise": "no"
+    },
+    "order": [
+     "sex",
+     "frustration"
+    ]
+   }
+  }
+ ],
+ "measured": [
+  {
+   "audiogram": {
+    "R": [
+     5.0,
+     10.0,
+     25.0,
+     50.0,
+     40.0,
+     55.0,
+     50.0
+    ],
+    "L": [
+     5.0,
+     15.0,
+     20.0,
+     45.0,
+     50.0,
+     40.0,
+     50.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "mild",
+    "hf_grade": "marked",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     10.0,
+     15.0,
+     20.0,
+     10.0,
+     10.0,
+     45.0,
+     65.0
+    ],
+    "L": [
+     5.0,
+     20.0,
+     15.0,
+     15.0,
+     20.0,
+     25.0,
+     80.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.0,
+     45.0,
+     25.0,
+     20.0,
+     40.0,
+     35.0,
+     75.0
+    ],
+    "L": [
+     5.397605346934028e-79,
+     20.0,
+     15.0,
+     15.0,
+     25.0,
+     25.0,
+     40.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "mild",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     -5.0,
+     5.0,
+     10.0,
+     10.0,
+     15.0,
+     30.0,
+     10.0
+    ],
+    "L": [
+     5.0,
+     5.0,
+     10.0,
+     15.0,
+     15.0,
+     30.0,
+     30.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     10.0,
+     15.0,
+     20.0,
+     15.0,
+     10.0,
+     15.0,
+     25.0
+    ],
+    "L": [
+     10.0,
+     15.0,
+     35.0,
+     20.0,
+     10.0,
+     40.0,
+     35.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.397605346934028e-79,
+     5.397605346934028e-79,
+     15.0,
+     10.0,
+     15.0,
+     30.0,
+     30.0
+    ],
+    "L": [
+     5.397605346934028e-79,
+     5.0,
+     10.0,
+     10.0,
+     10.0,
+     15.0,
+     15.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     20.0,
+     25.0,
+     15.0,
+     30.0,
+     35.0,
+     30.0,
+     25.0
+    ],
+    "L": [
+     20.0,
+     15.0,
+     30.0,
+     20.0,
+     45.0,
+     40.0,
+     35.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "mild",
+    "hf_grade": "mild",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.397605346934028e-79,
+     5.0,
+     10.0,
+     5.0,
+     15.0,
+     10.0,
+     10.0
+    ],
+    "L": [
+     5.397605346934028e-79,
+     5.0,
+     5.0,
+     10.0,
+     15.0,
+     5.0,
+     5.397605346934028e-79
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     10.0,
+     5.0,
+     10.0,
+     5.397605346934028e-79,
+     5.0,
+     15.0,
+     10.0
+    ],
+    "L": [
+     10.0,
+     10.0,
+     5.397605346934028e-79,
+     5.0,
+     -10.0,
+     10.0,
+     5.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.397605346934028e-79,
+     -5.0,
+     5.397605346934028e-79,
+     40.0,
+     25.0,
+     5.0,
+     10.0
+    ],
+    "L": [
+     10.0,
+     5.0,
+     5.0,
+     10.0,
+     10.0,
+     25.0,
+     25.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.0,
+     5.397605346934028e-79,
+     5.397605346934028e-79,
+     5.0,
+     5.0,
+     25.0,
+     10.0
+    ],
+    "L": [
+     5.397605346934028e-79,
+     -5.0,
+     5.397605346934028e-79,
+     15.0,
+     25.0,
+     20.0,
+     20.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     -5.0,
+     5.0,
+     10.0,
+     30.0,
+     40.0,
+     70.0,
+     60.0
+    ],
+    "L": [
+     5.0,
+     10.0,
+     20.0,
+     40.0,
+     55.0,
+     65.0,
+     80.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "marked",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     10.0,
+     15.0,
+     25.0,
+     55.0,
+     80.0,
+     95.0,
+     90.0
+    ],
+    "L": [
+     45.0,
+     45.0,
+     60.0,
+     85.0,
+     90.0,
+     105.0,
+     95.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "mild",
+    "hf_grade": "marked",
+    "notch": "yes",
+    "asym": "yes"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.0,
+     10.0,
+     10.0,
+     15.0,
+     20.0,
+     30.0,
+     25.0
+    ],
+    "L": [
+     5.0,
+     5.397605346934028e-79,
+     5.0,
+     15.0,
+     10.0,
+     35.0,
+     35.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     10.0,
+     10.0,
+     5.397605346934028e-79,
+     10.0,
+     5.0,
+     10.0,
+     5.0
+    ],
+    "L": [
+     10.0,
+     10.0,
+     5.0,
+     10.0,
+     10.0,
+     5.0,
+     10.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.0,
+     10.0,
+     5.0,
+     5.397605346934028e-79,
+     5.397605346934028e-79,
+     15.0,
+     15.0
+    ],
+    "L": [
+     10.0,
+     10.0,
+     10.0,
+     5.0,
+     10.0,
+     5.0,
+     10.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.0,
+     10.0,
+     15.0,
+     5.0,
+     5.0,
+     20.0,
+     -5.0
+    ],
+    "L": [
+     10.0,
+     15.0,
+     15.0,
+     5.397605346934028e-79,
+     5.0,
+     20.0,
+     5.397605346934028e-79
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.0,
+     5.0,
+     20.0,
+     5.0,
+     5.397605346934028e-79,
+     10.0,
+     15.0
+    ],
+    "L": [
+     10.0,
+     10.0,
+     15.0,
+     20.0,
+     15.0,
+     10.0,
+     10.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     15.0,
+     25.0,
+     15.0,
+     20.0,
+     25.0,
+     40.0,
+     80.0
+    ],
+    "L": [
+     5.0,
+     20.0,
+     15.0,
+     25.0,
+     25.0,
+     50.0,
+     70.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "mild",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.0,
+     5.397605346934028e-79,
+     5.0,
+     10.0,
+     20.0,
+     15.0,
+     30.0
+    ],
+    "L": [
+     5.397605346934028e-79,
+     5.397605346934028e-79,
+     5.397605346934028e-79,
+     15.0,
+     25.0,
+     30.0,
+     35.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     5.0,
+     5.397605346934028e-79,
+     5.397605346934028e-79,
+     -10.0,
+     -5.0,
+     -5.0,
+     5.397605346934028e-79
+    ],
+    "L": [
+     5.397605346934028e-79,
+     5.397605346934028e-79,
+     -5.0,
+     5.397605346934028e-79,
+     -10.0,
+     5.0,
+     5.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     10.0,
+     10.0,
+     10.0,
+     20.0,
+     15.0,
+     20.0,
+     35.0
+    ],
+    "L": [
+     5.0,
+     20.0,
+     5.397605346934028e-79,
+     5.0,
+     10.0,
+     10.0,
+     10.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     20.0,
+     15.0,
+     20.0,
+     15.0,
+     30.0,
+     55.0,
+     80.0
+    ],
+    "L": [
+     15.0,
+     10.0,
+     25.0,
+     20.0,
+     20.0,
+     35.0,
+     60.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "mild",
+    "notch": "no",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     10.0,
+     15.0,
+     50.0,
+     55.0,
+     40.0,
+     20.0,
+     25.0
+    ],
+    "L": [
+     10.0,
+     15.0,
+     50.0,
+     55.0,
+     30.0,
+     5.0,
+     15.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "mild",
+    "hf_grade": "mild",
+    "notch": "yes",
+    "asym": "no"
+   }
+  },
+  {
+   "audiogram": {
+    "R": [
+     20.0,
+     5.0,
+     5.397605346934028e-79,
+     5.397605346934028e-79,
+     30.0,
+     5.0,
+     5.397605346934028e-79
+    ],
+    "L": [
+     10.0,
+     5.0,
+     5.397605346934028e-79,
+     5.0,
+     -10.0,
+     -5.0,
+     10.0
+    ]
+   },
+   "expected": {
+    "hl_grade": "normal",
+    "hf_grade": "normal",
+    "notch": "yes",
+    "asym": "no"
+   }
+  }
+ ]
+}

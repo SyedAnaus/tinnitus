@@ -1,0 +1,900 @@
+{
+ "version": 1,
+ "created": "2026-11-29",
+ "source": "NHANES 2011-2012, 2015-2016 and 2017-March 2020 (CDC): adults 20+ with hearing tests",
+ "n": 9127,
+ "n_by_cycle": {
+  "2011-2012": 3764,
+  "2015-2016": 4211,
+  "2017-2020": 1152
+ },
+ "age_range": [
+  20,
+  80
+ ],
+ "questions": [
+  {
+   "id": "sex",
+   "text": "Sex assigned at birth",
+   "if": null,
+   "options": [
+    {
+     "id": "male",
+     "label": "Male"
+    },
+    {
+     "id": "female",
+     "label": "Female"
+    }
+   ],
+   "default": "female"
+  },
+  {
+   "id": "hearing_self",
+   "text": "Which best describes your hearing without a hearing aid?",
+   "if": null,
+   "options": [
+    {
+     "id": "excellent",
+     "label": "Excellent"
+    },
+    {
+     "id": "good",
+     "label": "Good"
+    },
+    {
+     "id": "little",
+     "label": "A little trouble"
+    },
+    {
+     "id": "moderate",
+     "label": "Moderate trouble"
+    },
+    {
+     "id": "lot",
+     "label": "A lot of trouble or deaf"
+    }
+   ],
+   "default": "good"
+  },
+  {
+   "id": "quiet_room",
+   "text": "In a quiet room, without seeing their face, can you understand someone across the room who...",
+   "if": null,
+   "options": [
+    {
+     "id": "whisper",
+     "label": "...whispers"
+    },
+    {
+     "id": "normal_voice",
+     "label": "...speaks in a normal voice (but not a whisper)"
+    },
+    {
+     "id": "shout_or_more",
+     "label": "...only if they shout, or not even then"
+    }
+   ],
+   "default": "whisper"
+  },
+  {
+   "id": "noise_difficulty",
+   "text": "How often is it hard to follow a conversation when there is background noise?",
+   "if": null,
+   "options": [
+    {
+     "id": "never",
+     "label": "Never"
+    },
+    {
+     "id": "seldom",
+     "label": "Seldom"
+    },
+    {
+     "id": "half",
+     "label": "About half the time"
+    },
+    {
+     "id": "usually",
+     "label": "Usually"
+    },
+    {
+     "id": "always",
+     "label": "Always"
+    }
+   ],
+   "default": "never"
+  },
+  {
+   "id": "frustration",
+   "text": "How often does your hearing make you feel frustrated when talking with family or friends?",
+   "if": null,
+   "options": [
+    {
+     "id": "never",
+     "label": "Never"
+    },
+    {
+     "id": "seldom",
+     "label": "Seldom"
+    },
+    {
+     "id": "half",
+     "label": "About half the time"
+    },
+    {
+     "id": "usually",
+     "label": "Usually"
+    },
+    {
+     "id": "always",
+     "label": "Always"
+    }
+   ],
+   "default": "never"
+  },
+  {
+   "id": "ear_infections",
+   "text": "Have you ever had 3 or more ear infections (including as a child)?",
+   "if": null,
+   "options": [
+    {
+     "id": "no",
+     "label": "No"
+    },
+    {
+     "id": "yes",
+     "label": "Yes"
+    }
+   ],
+   "default": "no"
+  },
+  {
+   "id": "tinnitus",
+   "text": "In the past 12 months, have you been bothered by ringing, roaring or buzzing in your ears or head that lasts 5 minutes or more?",
+   "if": null,
+   "options": [
+    {
+     "id": "no",
+     "label": "No"
+    },
+    {
+     "id": "yes",
+     "label": "Yes"
+    }
+   ],
+   "default": "no"
+  },
+  {
+   "id": "tinnitus_duration",
+   "text": "How long have you been bothered by it?",
+   "if": "tinnitus",
+   "options": [
+    {
+     "id": "none",
+     "label": "No tinnitus"
+    },
+    {
+     "id": "lt3m",
+     "label": "Less than 3 months"
+    },
+    {
+     "id": "3to12m",
+     "label": "3 months to a year"
+    },
+    {
+     "id": "1to4y",
+     "label": "1 to 4 years"
+    },
+    {
+     "id": "5to9y",
+     "label": "5 to 9 years"
+    },
+    {
+     "id": "10y",
+     "label": "10 years or more"
+    }
+   ],
+   "default": "none"
+  },
+  {
+   "id": "tinnitus_frequency",
+   "text": "In the past 12 months, how often have you had it?",
+   "if": "tinnitus",
+   "options": [
+    {
+     "id": "none",
+     "label": "No tinnitus"
+    },
+    {
+     "id": "rarely",
+     "label": "Less than once a month"
+    },
+    {
+     "id": "monthly",
+     "label": "At least once a month"
+    },
+    {
+     "id": "weekly",
+     "label": "At least once a week"
+    },
+    {
+     "id": "daily",
+     "label": "At least once a day"
+    },
+    {
+     "id": "always",
+     "label": "Almost always"
+    }
+   ],
+   "default": "none"
+  },
+  {
+   "id": "tinnitus_loud_only",
+   "text": "Do you only notice it after loud sounds or loud music?",
+   "if": "tinnitus",
+   "options": [
+    {
+     "id": "none",
+     "label": "No tinnitus"
+    },
+    {
+     "id": "no",
+     "label": "No"
+    },
+    {
+     "id": "yes",
+     "label": "Yes"
+    }
+   ],
+   "default": "none"
+  },
+  {
+   "id": "tinnitus_problem",
+   "text": "How much of a problem is it?",
+   "if": "tinnitus",
+   "options": [
+    {
+     "id": "none",
+     "label": "No tinnitus"
+    },
+    {
+     "id": "no_problem",
+     "label": "No problem"
+    },
+    {
+     "id": "small",
+     "label": "A small problem"
+    },
+    {
+     "id": "moderate",
+     "label": "A moderate problem"
+    },
+    {
+     "id": "big",
+     "label": "A big or very big problem"
+    }
+   ],
+   "default": "none"
+  },
+  {
+   "id": "firearm_rounds",
+   "text": "About how many rounds have you ever fired from firearms (hunting, target shooting, job or military)?",
+   "if": null,
+   "options": [
+    {
+     "id": "none",
+     "label": "Never used firearms"
+    },
+    {
+     "id": "lt100",
+     "label": "Fewer than 100"
+    },
+    {
+     "id": "100to999",
+     "label": "100 to 999"
+    },
+    {
+     "id": "1000plus",
+     "label": "1,000 or more"
+    }
+   ],
+   "default": "none"
+  },
+  {
+   "id": "work_noise_years",
+   "text": "How long have you worked in noise so loud you had to raise your voice to be heard (4+ hours a day, several days a week)?",
+   "if": null,
+   "options": [
+    {
+     "id": "none",
+     "label": "Never"
+    },
+    {
+     "id": "lt1y",
+     "label": "Less than a year"
+    },
+    {
+     "id": "1to4y",
+     "label": "1 to 4 years"
+    },
+    {
+     "id": "5to14y",
+     "label": "5 to 14 years"
+    },
+    {
+     "id": "15y",
+     "label": "15 years or more"
+    }
+   ],
+   "default": "none"
+  },
+  {
+   "id": "work_very_loud",
+   "text": "Was any of that work noise so loud you had to shout to be understood?",
+   "if": "work_noise_years",
+   "options": [
+    {
+     "id": "no",
+     "label": "No"
+    },
+    {
+     "id": "yes",
+     "label": "Yes"
+    }
+   ],
+   "default": "no"
+  },
+  {
+   "id": "leisure_noise",
+   "text": "Outside of work, have you ever been around very loud noise or music for 10+ hours a week?",
+   "if": null,
+   "options": [
+    {
+     "id": "no",
+     "label": "No"
+    },
+    {
+     "id": "yes",
+     "label": "Yes"
+    }
+   ],
+   "default": "no"
+  }
+ ],
+ "features": [
+  {
+   "name": "age/10",
+   "kind": "age"
+  },
+  {
+   "name": "age>35",
+   "kind": "hinge",
+   "knot": 35
+  },
+  {
+   "name": "age>50",
+   "kind": "hinge",
+   "knot": 50
+  },
+  {
+   "name": "age>65",
+   "kind": "hinge",
+   "knot": 65
+  },
+  {
+   "name": "sex=female",
+   "kind": "option",
+   "question": "sex",
+   "option": "female"
+  },
+  {
+   "name": "hearing_self=good",
+   "kind": "option",
+   "question": "hearing_self",
+   "option": "good"
+  },
+  {
+   "name": "hearing_self=little",
+   "kind": "option",
+   "question": "hearing_self",
+   "option": "little"
+  },
+  {
+   "name": "hearing_self=moderate",
+   "kind": "option",
+   "question": "hearing_self",
+   "option": "moderate"
+  },
+  {
+   "name": "hearing_self=lot",
+   "kind": "option",
+   "question": "hearing_self",
+   "option": "lot"
+  },
+  {
+   "name": "quiet_room=normal_voice",
+   "kind": "option",
+   "question": "quiet_room",
+   "option": "normal_voice"
+  },
+  {
+   "name": "quiet_room=shout_or_more",
+   "kind": "option",
+   "question": "quiet_room",
+   "option": "shout_or_more"
+  },
+  {
+   "name": "noise_difficulty=seldom",
+   "kind": "option",
+   "question": "noise_difficulty",
+   "option": "seldom"
+  },
+  {
+   "name": "noise_difficulty=half",
+   "kind": "option",
+   "question": "noise_difficulty",
+   "option": "half"
+  },
+  {
+   "name": "noise_difficulty=usually",
+   "kind": "option",
+   "question": "noise_difficulty",
+   "option": "usually"
+  },
+  {
+   "name": "noise_difficulty=always",
+   "kind": "option",
+   "question": "noise_difficulty",
+   "option": "always"
+  },
+  {
+   "name": "frustration=seldom",
+   "kind": "option",
+   "question": "frustration",
+   "option": "seldom"
+  },
+  {
+   "name": "frustration=half",
+   "kind": "option",
+   "question": "frustration",
+   "option": "half"
+  },
+  {
+   "name": "frustration=usually",
+   "kind": "option",
+   "question": "frustration",
+   "option": "usually"
+  },
+  {
+   "name": "frustration=always",
+   "kind": "option",
+   "question": "frustration",
+   "option": "always"
+  },
+  {
+   "name": "ear_infections=yes",
+   "kind": "option",
+   "question": "ear_infections",
+   "option": "yes"
+  },
+  {
+   "name": "tinnitus=yes",
+   "kind": "option",
+   "question": "tinnitus",
+   "option": "yes"
+  },
+  {
+   "name": "tinnitus_duration=lt3m",
+   "kind": "option",
+   "question": "tinnitus_duration",
+   "option": "lt3m"
+  },
+  {
+   "name": "tinnitus_duration=3to12m",
+   "kind": "option",
+   "question": "tinnitus_duration",
+   "option": "3to12m"
+  },
+  {
+   "name": "tinnitus_duration=1to4y",
+   "kind": "option",
+   "question": "tinnitus_duration",
+   "option": "1to4y"
+  },
+  {
+   "name": "tinnitus_duration=5to9y",
+   "kind": "option",
+   "question": "tinnitus_duration",
+   "option": "5to9y"
+  },
+  {
+   "name": "tinnitus_duration=10y",
+   "kind": "option",
+   "question": "tinnitus_duration",
+   "option": "10y"
+  },
+  {
+   "name": "tinnitus_frequency=rarely",
+   "kind": "option",
+   "question": "tinnitus_frequency",
+   "option": "rarely"
+  },
+  {
+   "name": "tinnitus_frequency=monthly",
+   "kind": "option",
+   "question": "tinnitus_frequency",
+   "option": "monthly"
+  },
+  {
+   "name": "tinnitus_frequency=weekly",
+   "kind": "option",
+   "question": "tinnitus_frequency",
+   "option": "weekly"
+  },
+  {
+   "name": "tinnitus_frequency=daily",
+   "kind": "option",
+   "question": "tinnitus_frequency",
+   "option": "daily"
+  },
+  {
+   "name": "tinnitus_frequency=always",
+   "kind": "option",
+   "question": "tinnitus_frequency",
+   "option": "always"
+  },
+  {
+   "name": "tinnitus_loud_only=no",
+   "kind": "option",
+   "question": "tinnitus_loud_only",
+   "option": "no"
+  },
+  {
+   "name": "tinnitus_loud_only=yes",
+   "kind": "option",
+   "question": "tinnitus_loud_only",
+   "option": "yes"
+  },
+  {
+   "name": "tinnitus_problem=no_problem",
+   "kind": "option",
+   "question": "tinnitus_problem",
+   "option": "no_problem"
+  },
+  {
+   "name": "tinnitus_problem=small",
+   "kind": "option",
+   "question": "tinnitus_problem",
+   "option": "small"
+  },
+  {
+   "name": "tinnitus_problem=moderate",
+   "kind": "option",
+   "question": "tinnitus_problem",
+   "option": "moderate"
+  },
+  {
+   "name": "tinnitus_problem=big",
+   "kind": "option",
+   "question": "tinnitus_problem",
+   "option": "big"
+  },
+  {
+   "name": "firearm_rounds=lt100",
+   "kind": "option",
+   "question": "firearm_rounds",
+   "option": "lt100"
+  },
+  {
+   "name": "firearm_rounds=100to999",
+   "kind": "option",
+   "question": "firearm_rounds",
+   "option": "100to999"
+  },
+  {
+   "name": "firearm_rounds=1000plus",
+   "kind": "option",
+   "question": "firearm_rounds",
+   "option": "1000plus"
+  },
+  {
+   "name": "work_noise_years=lt1y",
+   "kind": "option",
+   "question": "work_noise_years",
+   "option": "lt1y"
+  },
+  {
+   "name": "work_noise_years=1to4y",
+   "kind": "option",
+   "question": "work_noise_years",
+   "option": "1to4y"
+  },
+  {
+   "name": "work_noise_years=5to14y",
+   "kind": "option",
+   "question": "work_noise_years",
+   "option": "5to14y"
+  },
+  {
+   "name": "work_noise_years=15y",
+   "kind": "option",
+   "question": "work_noise_years",
+   "option": "15y"
+  },
+  {
+   "name": "work_very_loud=yes",
+   "kind": "option",
+   "question": "work_very_loud",
+   "option": "yes"
+  },
+  {
+   "name": "leisure_noise=yes",
+   "kind": "option",
+   "question": "leisure_noise",
+   "option": "yes"
+  }
+ ],
+ "feature_means": [
+  4.796778788210785,
+  1.517135970198319,
+  0.6355428947080096,
+  0.15044373835871572,
+  0.5070669442314013,
+  0.42423578393776706,
+  0.13651802344691574,
+  0.05204338775063,
+  0.021803440341842884,
+  0.13892845403747123,
+  0.05368686315328147,
+  0.2950586172893612,
+  0.15185712720499617,
+  0.09882765421277528,
+  0.04415470581790293,
+  0.19907965377451517,
+  0.06814944669661444,
+  0.03582776377780213,
+  0.019721704831817684,
+  0.22570395529746906,
+  0.14583105072860744,
+  0.021584310288156022,
+  0.019283444724443956,
+  0.03429385340199408,
+  0.021365180234469157,
+  0.04842774186479676,
+  0.03188342281143859,
+  0.021365180234469157,
+  0.024761696066615536,
+  0.018516489536539938,
+  0.04875643694532705,
+  0.1204119645009313,
+  0.023994740878711514,
+  0.035937328804645556,
+  0.05971293962967021,
+  0.03517037361674154,
+  0.015010408677550127,
+  0.17103100690259668,
+  0.09827982907855812,
+  0.1103319820313356,
+  0.0562068587706804,
+  0.09225375260216939,
+  0.09663635367590664,
+  0.08940506190424016,
+  0.21496658266681276,
+  0.12687630108469378
+ ],
+ "targets": {
+  "hearing_loss": {
+   "title": "Hearing loss",
+   "definition": "Average threshold at 0.5, 1, 2 and 4 kHz of 20 dB HL or worse in the better ear (WHO 2021 definition).",
+   "intercept": -5.892707405810459,
+   "coefficients": [
+    0.6316307812446379,
+    0.37954862664733846,
+    -0.033884430097570584,
+    0.3027207974073351,
+    -0.7776745508949029,
+    0.3524970862190844,
+    1.2514387730190613,
+    1.9459247626103968,
+    2.384537398515994,
+    0.37675508416401726,
+    0.7688032749224963,
+    -0.16988875516267127,
+    -0.09701461698633194,
+    -0.05589869711918985,
+    0.06224910121545688,
+    0.098684310838527,
+    0.22361139131438523,
+    0.265527160000782,
+    0.5756741854378581,
+    -0.08518337529197934,
+    -0.0007649151072958192,
+    -0.006401062766626382,
+    -0.12634805328182225,
+    -0.20001514523602712,
+    0.29572811844245184,
+    -0.13711461914882833,
+    -0.264949598917192,
+    -0.062100016302261314,
+    0.05150475901370742,
+    -0.12061908788099703,
+    0.3645562781532375,
+    0.2490581959769095,
+    0.28782312778242675,
+    0.2078514915057338,
+    -0.013443582914844942,
+    0.10176944858074922,
+    -0.2969422722789324,
+    -0.15274250888944133,
+    -0.14514877969023338,
+    -0.12754432289480994,
+    0.14137007415254896,
+    -0.13805048214045185,
+    0.07576480923420317,
+    0.08680667947895264,
+    0.004179908000515358,
+    0.20057062005043583
+   ],
+   "prevalence": 0.22395091486797414,
+   "auc": 0.9011596631829526,
+   "auc_ci": [
+    0.8942205356190213,
+    0.908444210294962
+   ],
+   "auc_tinnitus": 0.8695521002552797,
+   "levels": [
+    {
+     "label": "Unlikely",
+     "min": 0.0,
+     "max": 0.15,
+     "n": 5475,
+     "observed": 0.04347031963470319,
+     "ci": [
+      0.03838139723853076,
+      0.04919945196871772
+     ]
+    },
+    {
+     "label": "Possible",
+     "min": 0.15,
+     "max": 0.4,
+     "n": 1630,
+     "observed": 0.2588957055214724,
+     "ci": [
+      0.23821510730381978,
+      0.28071010551974884
+     ]
+    },
+    {
+     "label": "Likely",
+     "min": 0.4,
+     "max": 0.7,
+     "n": 1067,
+     "observed": 0.5229615745079662,
+     "ci": [
+      0.49296298401424654,
+      0.552795417601828
+     ]
+    },
+    {
+     "label": "Very likely",
+     "min": 0.7,
+     "max": 1.0,
+     "n": 955,
+     "observed": 0.8649214659685864,
+     "ci": [
+      0.8417747020873683,
+      0.885144113283179
+     ]
+    }
+   ]
+  },
+  "hf_hearing_loss": {
+   "title": "High-frequency hearing loss",
+   "definition": "Average threshold at 3, 4 and 6 kHz of 25 dB HL or worse in the worse ear (the pattern typical of noise damage and ageing).",
+   "intercept": -3.8013694985797337,
+   "coefficients": [
+    0.5433820628603203,
+    0.5487516123270418,
+    -0.09856813044329969,
+    0.3449233505373367,
+    -1.1935514887270133,
+    0.3710118010805501,
+    1.1315553553351956,
+    1.6021546816848498,
+    2.269176563268315,
+    0.09978128466971757,
+    0.51090914091607,
+    -0.2152854511308267,
+    -0.24455099396497249,
+    -0.06043500379692361,
+    -0.09956542490563494,
+    0.1444448963922218,
+    0.3577520211095737,
+    0.1720117787230019,
+    1.0139213838950074,
+    0.06236186019617876,
+    0.1321151785523206,
+    0.0017360199622601098,
+    -0.04399774059410403,
+    0.002929549932579428,
+    0.11111334881454782,
+    -0.0015678374562472647,
+    -0.36818018593239565,
+    -0.29154814768226084,
+    -0.07675810724872556,
+    -0.004194739596766946,
+    0.8451841482397975,
+    0.20182448420865132,
+    -0.046232384347766296,
+    0.32116328092654395,
+    0.20020412396319406,
+    -0.2774966969455442,
+    -0.11175552939187322,
+    -0.02755081220870091,
+    -0.05104522388389265,
+    0.1624716257661711,
+    -0.004463219807919184,
+    -0.11748178927163554,
+    0.22553766630382618,
+    0.3099117477688934,
+    -0.04093159915180347,
+    0.07665696506911891
+   ],
+   "prevalence": 0.42248274350827214,
+   "auc": 0.8902851841005863,
+   "auc_ci": [
+    0.8831012608188301,
+    0.8969948251911486
+   ],
+   "auc_tinnitus": 0.8914205805281193,
+   "levels": [
+    {
+     "label": "Unlikely",
+     "min": 0.0,
+     "max": 0.15,
+     "n": 3137,
+     "observed": 0.07236212942301562,
+     "ci": [
+      0.06380905619423723,
+      0.08196130038789666
+     ]
+    },
+    {
+     "label": "Possible",
+     "min": 0.15,
+     "max": 0.4,
+     "n": 1820,
+     "observed": 0.26868131868131867,
+     "ci": [
+      0.24881879958122308,
+      0.2895183016231799
+     ]
+    },
+    {
+     "label": "Likely",
+     "min": 0.4,
+     "max": 0.7,
+     "n": 1579,
+     "observed": 0.5440151994933502,
+     "ci": [
+      0.5193713340391358,
+      0.568445412753468
+     ]
+    },
+    {
+     "label": "Very likely",
+     "min": 0.7,
+     "max": 1.0,
+     "n": 2591,
+     "observed": 0.8803550752605172,
+     "ci": [
+      0.867291743934849,
+      0.8922921936742906
+     ]
+    }
+   ]
+  }
+ }
+}

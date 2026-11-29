@@ -1,0 +1,91 @@
+{
+ "assumptions": {
+  "sounds": [
+   "Pink noise",
+   "Notched noise",
+   "Rain",
+   "Ocean",
+   "Notched music"
+  ],
+  "population_mean": [
+   1.0,
+   1.2,
+   0.9,
+   0.8,
+   1.1
+  ],
+  "person_sd": 0.5,
+  "tau": 1.0,
+  "sigma": 1.5,
+  "sessions": 30,
+  "patients": 4000
+ },
+ "strategies": {
+  "thompson": {
+   "mean_relief_all_sessions": 1.6173934620859927,
+   "mean_relief_last_10": 1.8369473009950725,
+   "share_best_last_session": 0.584
+  },
+  "one_size": {
+   "mean_relief_all_sessions": 1.2091235228419959,
+   "mean_relief_last_10": 1.2091235228419959,
+   "share_best_last_session": 0.261
+  },
+  "rotation": {
+   "mean_relief_all_sessions": 1.007697921516044,
+   "mean_relief_last_10": 1.0076979215160442,
+   "share_best_last_session": 0.229
+  },
+  "epsilon": {
+   "mean_relief_all_sessions": 1.661155680246644,
+   "mean_relief_last_10": 1.8566688154360966,
+   "share_best_last_session": 0.59075
+  }
+ },
+ "sensitivity": {
+  "tau": [
+   0.0,
+   0.5,
+   1.0,
+   1.5
+  ],
+  "sigma": [
+   1.0,
+   2.0,
+   3.0
+  ],
+  "thompson_minus_one_size": [
+   [
+    -0.179,
+    -0.182,
+    -0.186
+   ],
+   [
+    0.016,
+    -0.027,
+    -0.063
+   ],
+   [
+    0.45,
+    0.363,
+    0.278
+   ],
+   [
+    0.948,
+    0.839,
+    0.719
+   ]
+  ]
+ },
+ "thompson_settings": {
+  "prior_sd=0.5, noise_sd=1": 1.658,
+  "prior_sd=0.5, noise_sd=1.5": 1.563,
+  "prior_sd=0.5, noise_sd=2": 1.434,
+  "prior_sd=1, noise_sd=1": 1.685,
+  "prior_sd=1, noise_sd=1.5": 1.617,
+  "prior_sd=1, noise_sd=2": 1.529,
+  "prior_sd=2, noise_sd=1": 1.668,
+  "prior_sd=2, noise_sd=1.5": 1.604,
+  "prior_sd=2, noise_sd=2": 1.534
+ }
+}

@@ -1,0 +1,5 @@
+# Upload only the web app. The Python environment, raw NHANES data, analysis scripts,
+# results and archive stay on this computer.
+/*
+!app
+!vercel.json

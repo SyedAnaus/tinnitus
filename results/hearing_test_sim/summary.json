@@ -1,0 +1,52 @@
+{
+ "model-matched": {
+  "bayesian": {
+   "listeners": 300,
+   "thresholds": 1967,
+   "tones_mean": 36.41,
+   "tones_median": 36,
+   "mean_abs_error_db": 2.327327406582991,
+   "rmse_db": 3.0183771369502836,
+   "bias_db": -0.04702681922502182,
+   "within_5db": 0.9013726487036096,
+   "within_10db": 0.9938993390950687,
+   "interval_95_coverage": 0.9588205388917133
+  },
+  "clinical": {
+   "listeners": 300,
+   "thresholds": 1967,
+   "tones_mean": 76.96333333333334,
+   "tones_median": 76,
+   "mean_abs_error_db": 3.320300271195427,
+   "rmse_db": 4.056098220576827,
+   "bias_db": 2.555796677642869,
+   "within_5db": 0.7798678190137265,
+   "within_10db": 0.9898322318251144
+  }
+ },
+ "messier": {
+  "bayesian": {
+   "listeners": 300,
+   "thresholds": 1971,
+   "tones_mean": 38.57,
+   "tones_median": 37,
+   "mean_abs_error_db": 3.5054989777492214,
+   "rmse_db": 4.554080234061875,
+   "bias_db": 0.027599361639121914,
+   "within_5db": 0.7595129375951294,
+   "within_10db": 0.9685438863521055,
+   "interval_95_coverage": 0.8396752917300863
+  },
+  "clinical": {
+   "listeners": 300,
+   "thresholds": 1971,
+   "tones_mean": 89.39333333333333,
+   "tones_median": 88,
+   "mean_abs_error_db": 3.9771128590387645,
+   "rmse_db": 4.9692472776117205,
+   "bias_db": 2.016517820916073,
+   "within_5db": 0.6879756468797564,
+   "within_10db": 0.9553526128868595
+  }
+ }
+}
