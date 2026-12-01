@@ -1,133 +1,110 @@
 # Science fair guide
 
-The project in one line: **NOVA-T is an adaptive AI interview that tells an audiologist which type of tinnitus a patient probably has, how sure it is, and what to check next, after asking about half the questions.**
+**The project in one line:** NOVA-T tests whether four things any tinnitus patient can tell you predict who will benefit from sound therapy as well as a full clinical work-up. In 102 real patients they did, and the clinical tests added little.
 
-## Plan for the next 3-4 weeks
+## The method in five steps (say it like this)
 
-**Week 1**
-- Do the whole app yourself:
-  - Interview with your own description.
-  - Replay a few real cases.
-  - The hearing test (wired headphones).
-  - The clinician summary.
-- Read [experiments.md](experiments.md) until you can explain each of these in your own words:
-  - latent class analysis
-  - information gain
-  - the stopping rule
-  - cross-validation
-  - the holdout
-- Ask your teacher or fair committee (SRC) to confirm that analysing public NHANES data needs no IRB review. Tell them no other people will be tested.
-
-**Week 2**
-- Make the board, using the figures in `results/exp2_types/` and `results/exp1_triage/`.
-- Write the abstract and research paper.
-
-**Week 3**
-- Practise the demo out loud until it fits in 5 minutes.
-- Record a backup video of the demo.
-- Rehearse with someone asking hard questions (see below).
-
-**Week 4**
-- Spare time for problems. Print, pack, and test the laptop offline.
+1. **Data.** 102 real patients had sound therapy for a week. For each one I know their baseline information and whether it helped.
+2. **Two models, one difference.** The same algorithm, twice. One gets 4 easy characteristics; the other gets all 23, including a full hearing test.
+3. **A fair test.** Every prediction is for a patient the model never trained on. I repeated that 100 times with different splits.
+4. **Confidence.** 200 versions of the model, each trained on resampled patients. It only gives an answer when 9 in 10 agree.
+5. **The interview.** A chat collects the 4 characteristics. It asks the most useful question first and stops when more answers wouldn't change the verdict.
 
 ## Board layout
 
-1. **Title + one line:** "NOVA-T: an adaptive AI interview that helps audiologists understand each person's tinnitus."
-2. **Problem:**
-   - About 1 in 7 US adults in the survey had tinnitus in the past year.
-   - There's no objective test for it, and it differs from person to person.
-   - Appointments are short.
-   - NICE recommends a structured assessment.
-3. **Questions and hypotheses:** Experiment 1 (hearing loss), Experiment 2 (types, adaptive interview, holdout), and the hearing-test validation.
-4. **Methods:**
-   - NHANES data with a 10% holdout.
-   - Latent class analysis with BIC.
-   - Expected information gain and the stopping rule.
-   - 5-fold cross-validation.
-   - Fixed NICE rules for safety.
+1. **Title and question.** "NOVA-T: can four easy questions predict tinnitus treatment response as well as a full clinical work-up?"
+2. **Problem.**
+   - Tinnitus treatments don't work for everyone.
+   - Predicting who will benefit usually means clinical tests that need a sound booth and a specialist.
+   - Are the tests needed?
+3. **Hypothesis.** The reduced model's AUC is within 0.05 of the full model's (set before testing).
+4. **Method.** The five steps above, with a diagram of cross-validation.
 5. **Results.** One figure each:
-   - `type_audiograms.png` (the six types)
-   - `adaptive_vs_fixed.png` (fewer questions)
-   - `confidence_and_length.png` (honest confidence, short interviews)
-   - `confidence_levels.png` (Experiment 1)
-6. **The app:** screenshots of the interview with the live profile, a replay reveal, and the clinician summary.
-7. **Conclusions and limitations:** be specific and honest. Judges reward this.
-8. **Future work:**
-   - A study where audiologists compare the profile with their own assessment (needs IRB approval).
-   - Bigger clinical datasets (for example, the Tinnitus Research Initiative database).
-   - External validation in another country (KNHANES).
-   - A language model for understanding free text only, with decisions staying in the transparent model.
-9. **References.**
+   - `results/exp1_response/auc_comparison.png` (the headline);
+   - `learning_curve.png`;
+   - `confidence.png`;
+   - the interview chart from the app's Method page.
+6. **Conclusion.** "Just as accurate in this data, not yet proven." Show the -0.09 to +0.07 interval and say what a bigger study would settle.
+7. **The app.** Screenshots of the dashboard, a replayed patient with the reveal, and the clinician summary.
+8. **Limitations.** Be specific: 102 patients, one hospital, one 7-day treatment, possible patient selection, the THI's built-in advantage. Judges reward this.
+9. **Future work.**
+   - Test on the UNITI trial data when it is released (about 460 patients, 4 treatments).
+   - Check whether the audiogram's shape adds information in new patients.
+   - With ethics approval: compare NOVA-T with audiologists' own predictions.
+10. **References.** See the Method page in the app.
 
 ## Demo script (about 5 minutes)
 
-1. **The problem (30 s).** "Tinnitus is a sound only you can hear. No scan shows it, and it's different for everyone. So how does an audiologist know what kind they're dealing with?"
-2. **The types (45 s).**
-   - Open *Tinnitus types*. "I gave a machine-learning model 1,264 real people with tinnitus, with their answers and their measured hearing. It found six types on its own."
-   - Point at *T2*, a normal audiogram but struggling to hear in noise, and *T3*, hearing loss nobody noticed.
-3. **The interview (2 min).** Start the interview as a sample patient.
-   - Type a description, for example: *"I'm 58, constant ringing in both ears for 12 years, worse at night, I worked in construction for 25 years."* Show the chips it picked out.
-   - Answer two or three questions and watch the type bars move. Open **Why this question?**
-   - Let it reach the stop message: "I'm 91% sure... I'll skip the other 9." Then answer one clinical question, like the jaw-clench test.
-4. **Replay a real person (45 s).**
-   - Press *Replay a real case*. "This is a real survey participant the model never trained on."
-   - Let it run, then show the reveal: the predicted audiogram against their real one.
-   - If it misses, say so. "It matches 79% of the time. That's why the app offers a hearing test."
-5. **The clinician summary (30 s).** Show the type, the hearing estimate and the next steps, each linked to a NICE recommendation.
-6. **Results and honesty (30 s).**
-   - 7.1 questions instead of 16.
-   - 77% agreement, the same as asking everything.
-   - When it says 90%, it's right about 87-93% of the time.
-   - The limits: self-report, US data, and the types are tendencies.
+1. **The question (30 s).** Open the **Dashboard**.
+   - "Tinnitus treatment works for some people and not others. Can we predict who, from four things a patient can tell you, as well as from a full hearing work-up?"
+2. **The answer (45 s).** Point at the two big numbers.
+   - "0.69 vs 0.68: the easy model did just as well. The clinical tests alone: 0.53, barely better than a coin flip."
+   - Then the honest part: "With 102 patients, the difference could be anywhere from -0.09 to +0.07, so it's not proven. My pre-set test needed it under +0.05."
+3. **Replay a real patient (1 min).** Press **Replay a real patient**.
+   - "This is a real patient. NOVA-T uses the version of itself that never trained on them."
+   - Let it run, then show the reveal: NOVA-T vs the full model vs what really happened.
+   - If it's wrong or says "can't tell", say so: "Its verdicts were right 71% of the time, and when it can't tell, it says so."
+4. **The interview (1.5 min).** Press **Start the interview** and play a made-up patient.
+   - Type: *"I'm 35, ringing in my right ear, started a few weeks ago."* Show the chips it picked out.
+   - Answer a few THI questions. Watch the range narrow, and open **Why this question?**
+   - When it stops, say: "It stopped because more questions wouldn't change the answer. On 123 real patients it needed 9 of 28 questions and gave the same answer 94% of the time."
+5. **Confidence (30 s).** On the dashboard, show the confidence bar.
+   - "It only commits when 9 in 10 versions of the model agree. For about half of patients it says 'can't tell', and those really were close to a coin flip."
+6. **Close (30 s).**
+   - "Most of the information was in a 25-question form, not the clinical tests."
+   - "That suggests future prediction tools may not need specialised tests, but a bigger study is needed to prove it."
 
-Do the interview and the hearing test on yourself, or as a made-up sample patient. If a judge wants to try it, treat it as a demonstration: press **Start again** afterwards and don't keep their answers.
+Play a made-up patient yourself. If a judge wants to try it, treat it as a demonstration and press **Start again** afterwards.
 
 ## Questions judges will probably ask
 
-- **"Is this ChatGPT?"**
-  - No. It's a conversation on top of a transparent probabilistic model, and typed answers are understood by rules on the laptop.
-  - That was deliberate: every question and conclusion can be explained, it can't make things up, and it works offline.
-  - A language model could be added later for understanding free text, but the decisions should stay in the model you can check.
-- **"How do you know the six types are real?"**
-  - BIC chose six, the groups are fairly stable (bootstrap adjusted Rand index 0.68), and most people clearly belong to one (entropy R² 0.85).
-  - They match clinical patterns, and a clinic study using the same method found 8 hearing-pattern types (Langguth et al. 2017).
-  - Be honest: 5 types fitted almost exactly as well, so they're tendencies, not hard boxes.
-- **"What does 79% mean?"** For 140 people the model never saw, the type it picked after a short interview matched the type it gives them once it also sees their real audiogram, 79% of the time.
-- **"Why not just ask every question?"** It didn't help. Asking all 16 gave 76%; the stopping rule gave 77% after 7. Patients and clinicians also have limited time.
-- **"What is information gain?"**
-  - The model's uncertainty about the type is measured in bits (entropy).
-  - For each question, it works out the average uncertainty left after each possible answer, weighted by how likely each answer is. The drop is the gain.
-  - It asks the question with the biggest drop. The hearing test picks beeps the same way.
-- **"Is the confidence honest?"**
-  - Mostly. When it says 44%, it's right 44% of the time; when it says 96%, it's right 93%.
-  - Above 85% it's a few points overconfident, and you report that.
-- **"Couldn't a fixed questionnaire do this?"**
-  - The best fixed order was close after 9 questions.
-  - The adaptive app got there sooner, and it knows when to stop for each person, which a fixed form can't.
-- **"Why NICE guidelines?"** NG155 is a national, evidence-reviewed tinnitus guideline with explicit rules: when to refer, when to scan, and when hearing aids help. Safety rules shouldn't be learned by a model.
-- **"What about pulsing or jaw-related tinnitus?"**
-  - The survey never asked about those, so the app uses published criteria instead of data.
-  - For pulsing tinnitus that's NICE, and for jaw and neck tinnitus it's the Michiels 2018 consensus.
-- **"Did you test it on patients?"**
-  - No. That needs ethics (IRB) approval and medical supervision.
-  - The next step: audiologists see the profile before appointments, and their findings are compared with it.
-- **"Where does the data come from, and is it biased?"**
-  - It's NHANES: US adults, self-reported answers, measured hearing, from one point in time.
-  - Survey weights weren't used. Sex is recorded as male or female only. Ages 20-69 and 70+ come from different survey cycles.
-- **"Why did the project change?"** It became more focused. The wristband and sound-therapy parts are archived; this version asks one question well: what kind of tinnitus is this?
+- **"Does this show AI is better than an audiologist?"**
+  - No, and say so. Nothing here compares the model with audiologists; that would need a study with real clinicians (and ethics approval).
+  - What it shows: a model can find which information matters, give each patient a probability with a range, and say when it can't tell.
+  - Research on clinical vs statistical prediction (Grove et al. 2000) found that statistical prediction is usually as good as or better than expert judgement. Testing that for tinnitus is future work.
+- **"A simple THI cut-off did as well as your model. So why the model?"**
+  - That supports the main finding: the information is in the questionnaire, not the clinical tests.
+  - The model adds a probability for each person, a range, the ability to say "can't tell", and a principled way to combine age with the THI (age + THI scored 0.74).
+- **"Your result isn't significant. Isn't the project a failure?"**
+  - No. The point estimate says the reduced model is as good, and the interval says how sure we can be.
+  - Setting the margin in advance and reporting that it wasn't met is what makes the result trustworthy. The next step is a bigger dataset.
+- **"Why does the full model do worse with more information?"**
+  - With 102 patients, every extra characteristic is another thing to learn from the same data, so noise creeps in (overfitting).
+  - The learning curve shows the full model catching up as data grows. With hundreds of patients it might win.
+- **"Why logistic regression, not a neural network?"**
+  - 102 patients is small, and every coefficient here can be read and explained.
+  - A random forest was tried as a check, and the reduced model won by more (0.70 vs 0.62).
+- **"What is AUC?"**
+  - Pick one patient who responded and one who didn't. AUC is the chance the model gives the responder the higher score.
+  - 1.0 is perfect, 0.5 is a coin flip.
+- **"How do you know the confidence is honest?"**
+  - It was checked on patients the models never saw: verdicts were right 71% of the time, and "can't tell" patients were right 59% (close to chance).
+  - Calibration: when it said 70%, about 70% responded (slope 0.99).
+- **"Is the chat an AI like ChatGPT?"**
+  - No. It is a conversation on top of the statistical model, and typed answers are read by rules on the laptop, so it works offline and can't make things up.
+  - Its question choice is computed: for every question it could ask, it works out how likely the answer is to settle the verdict.
+- **"How can 9 questions be as good as 28?"**
+  - It stops only when it's 95% sure the remaining answers wouldn't change the verdict.
+  - Tested on 123 real people's answers, the early answer matched the full answer 94% of the time.
+  - It never estimates the THI from fewer than 5 of its questions.
+- **"Why did the project change?"**
+  - The first version found types of tinnitus in survey data, but surveys have no treatment outcomes.
+  - The question that matters to patients is "will treatment help me?", so I found open data with outcomes. The earlier work is archived.
+- **"Where does the data come from? Is it biased?"**
+  - Two public, anonymous datasets (CC0 and CC BY).
+  - The treatment data is one hospital in China, mostly recent-onset tinnitus, and the patients may have been selected 51/51.
+  - The questionnaire data is Korean clinics.
 
 ## Rules checklist (ISEF-style)
 
-- [ ] Public, de-identified data (NHANES) is generally exempt from IRB review. Confirm with your SRC anyway.
-- [ ] No data collected from other people without IRB approval first. That includes classmates trying the app.
-- [ ] The replay demo shows real NHANES participants without IDs. That is allowed for public-use data, but don't try to identify anyone.
-- [ ] Disclaimers are visible: prototype, not a medical device, not a diagnosis.
-- [ ] Cite your sources (see the How it works page and [dataset-selection.md](dataset-selection.md)).
+- [ ] Public, anonymous data with open licences: generally exempt from IRB review. Confirm with your SRC.
+- [ ] No data collected from other people without IRB approval. That includes classmates using the app.
+- [ ] The app shows the 102 patients' anonymous records as published. Don't try to identify anyone.
+- [ ] Disclaimers are visible: prototype, not a medical device, not medical advice.
+- [ ] Cite your sources (the Method page lists them).
 
 ## Demo kit
 
-- Laptop, charged, with the app tested offline (run `npm run serve`; no internet needed). The fonts are bundled.
-- Wired headphones for the hearing test.
-- A printed example clinician summary (use *Print or save as PDF*).
-- Printed figures.
-- A backup video of the full demo, in case of noise or other trouble.
+- Laptop, charged, with the app tested offline (`npm run serve`; no internet needed).
+- Printed figures from `results/exp1_response/` and a printed clinician summary (use *Print or save as PDF*).
+- A backup video of the full demo.

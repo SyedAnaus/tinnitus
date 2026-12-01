@@ -1,0 +1,644 @@
+{
+  "generated": "2026-12-01",
+  "n": 102,
+  "responded": 51,
+  "outcome": "THI improved by 7 or more points after 7 days of sound-masking therapy",
+  "repeats": 100,
+  "folds": 5,
+  "agree": 0.9,
+  "boot": 200,
+  "boot_cv": 100,
+  "conf_repeats": 20,
+  "sets": {
+    "reduced": {
+      "name": "Reduced: 4 readily obtainable characteristics",
+      "characteristics": 4,
+      "columns": [
+        "age",
+        "side=right",
+        "side=both",
+        "duration=1to3m",
+        "duration=gt3m",
+        "thi"
+      ]
+    },
+    "full": {
+      "name": "Full: + clinical work-up (23 characteristics)",
+      "characteristics": 23,
+      "columns": [
+        "age",
+        "side=right",
+        "side=both",
+        "duration=1to3m",
+        "duration=gt3m",
+        "thi",
+        "audiogram=gentle",
+        "audiogram=steep",
+        "audiogram=other",
+        "pta",
+        "pitch=mid",
+        "pitch=low",
+        "loudness",
+        "match=noise",
+        "tin_125",
+        "tin_250",
+        "tin_500",
+        "tin_1000",
+        "tin_2000",
+        "tin_4000",
+        "tin_8000",
+        "oth_125",
+        "oth_250",
+        "oth_500",
+        "oth_1000",
+        "oth_2000",
+        "oth_4000",
+        "oth_8000"
+      ]
+    },
+    "clinical": {
+      "name": "Clinical work-up only (19 characteristics)",
+      "characteristics": 19,
+      "columns": [
+        "audiogram=gentle",
+        "audiogram=steep",
+        "audiogram=other",
+        "pta",
+        "pitch=mid",
+        "pitch=low",
+        "loudness",
+        "match=noise",
+        "tin_125",
+        "tin_250",
+        "tin_500",
+        "tin_1000",
+        "tin_2000",
+        "tin_4000",
+        "tin_8000",
+        "oth_125",
+        "oth_250",
+        "oth_500",
+        "oth_1000",
+        "oth_2000",
+        "oth_4000",
+        "oth_8000"
+      ]
+    }
+  },
+  "models": {
+    "reduced": {
+      "auc": 0.6881968473663975,
+      "auc_ci": [
+        0.5806628691389474,
+        0.7884123764166867
+      ],
+      "auc_per_repeat_mean": 0.6816070742022301,
+      "auc_per_repeat_range": [
+        0.631526336024606,
+        0.7168060361399461
+      ],
+      "brier": 0.22721122311443984,
+      "accuracy": 0.6443137254901962,
+      "sensitivity": 0.6521568627450981,
+      "specificity": 0.636470588235294,
+      "calibration": {
+        "slope": 0.9860660828442782,
+        "intercept": -0.0008777892348933336,
+        "bins": [
+          {
+            "predicted": 0.2796049913045059,
+            "observed": 0.19047619047619047,
+            "n": 21,
+            "ci": [
+              0.02252558045226885,
+              0.3584268005001121
+            ]
+          },
+          {
+            "predicted": 0.4049183015972199,
+            "observed": 0.42857142857142855,
+            "n": 21,
+            "ci": [
+              0.21691132368626131,
+              0.6402315334565958
+            ]
+          },
+          {
+            "predicted": 0.5116005920036623,
+            "observed": 0.6,
+            "n": 20,
+            "ci": [
+              0.38529275745797487,
+              0.8147072425420251
+            ]
+          },
+          {
+            "predicted": 0.596884285221447,
+            "observed": 0.65,
+            "n": 20,
+            "ci": [
+              0.4409588557245249,
+              0.8590411442754751
+            ]
+          },
+          {
+            "predicted": 0.7236966123912795,
+            "observed": 0.65,
+            "n": 20,
+            "ci": [
+              0.4409588557245249,
+              0.8590411442754751
+            ]
+          }
+        ]
+      }
+    },
+    "full": {
+      "auc": 0.6770472895040368,
+      "auc_ci": [
+        0.5664023703112431,
+        0.7789673307257361
+      ],
+      "auc_per_repeat_mean": 0.6615570934256055,
+      "auc_per_repeat_range": [
+        0.5860534409842368,
+        0.7120338331410996
+      ],
+      "brier": 0.23394152942800592,
+      "accuracy": 0.626764705882353,
+      "sensitivity": 0.6264705882352941,
+      "specificity": 0.6270588235294118,
+      "calibration": {
+        "slope": 0.9420100417236025,
+        "intercept": -0.0034809976738080037,
+        "bins": [
+          {
+            "predicted": 0.285070299542132,
+            "observed": 0.14285714285714285,
+            "n": 21,
+            "ci": [
+              0.0,
+              0.29252343832810046
+            ]
+          },
+          {
+            "predicted": 0.40234177637297686,
+            "observed": 0.47619047619047616,
+            "n": 21,
+            "ci": [
+              0.26257954568917985,
+              0.6898014066917725
+            ]
+          },
+          {
+            "predicted": 0.5043683891873422,
+            "observed": 0.7,
+            "n": 20,
+            "ci": [
+              0.49915976498719183,
+              0.9008402350128081
+            ]
+          },
+          {
+            "predicted": 0.5997052828077946,
+            "observed": 0.55,
+            "n": 20,
+            "ci": [
+              0.3319637644793876,
+              0.7680362355206125
+            ]
+          },
+          {
+            "predicted": 0.7278495160365009,
+            "observed": 0.65,
+            "n": 20,
+            "ci": [
+              0.4409588557245249,
+              0.8590411442754751
+            ]
+          }
+        ]
+      }
+    },
+    "clinical": {
+      "auc": 0.5332564398308343,
+      "auc_ci": [
+        0.41666346153846157,
+        0.6526765683777139
+      ],
+      "auc_per_repeat_mean": 0.5064398308342944,
+      "auc_per_repeat_range": [
+        0.3954632833525567,
+        0.5868992695117262
+      ],
+      "brier": 0.2598878374122657,
+      "accuracy": 0.509313725490196,
+      "sensitivity": 0.5072549019607843,
+      "specificity": 0.5113725490196078,
+      "calibration": {
+        "slope": -0.11482267854937835,
+        "intercept": 0.0,
+        "bins": [
+          {
+            "predicted": 0.42641988086318006,
+            "observed": 0.5238095238095238,
+            "n": 21,
+            "ci": [
+              0.3101985933082275,
+              0.7374204543108202
+            ]
+          },
+          {
+            "predicted": 0.46721244141156637,
+            "observed": 0.38095238095238093,
+            "n": 21,
+            "ci": [
+              0.17324888858708454,
+              0.5886558733176773
+            ]
+          },
+          {
+            "predicted": 0.5000180521356308,
+            "observed": 0.35,
+            "n": 20,
+            "ci": [
+              0.14095885572452488,
+              0.559041144275475
+            ]
+          },
+          {
+            "predicted": 0.5288674071156804,
+            "observed": 0.65,
+            "n": 20,
+            "ci": [
+              0.4409588557245249,
+              0.8590411442754751
+            ]
+          },
+          {
+            "predicted": 0.5787835379295383,
+            "observed": 0.6,
+            "n": 20,
+            "ci": [
+              0.38529275745797487,
+              0.8147072425420251
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "delta": {
+    "delta": -0.011149557862360715,
+    "ci": [
+      -0.09269407237105151,
+      0.0742137118813846
+    ],
+    "share_full_better": 0.39,
+    "margin": 0.05,
+    "conclusion": "inconclusive",
+    "repeats_full_better": 0.27
+  },
+  "delta_reduced_vs_clinical": {
+    "delta": 0.15494040753556326,
+    "ci": [
+      -0.00790098111759045,
+      0.3131043956043957
+    ],
+    "share_full_better": 0.97
+  },
+  "agreement": {
+    "same_call": 0.7450980392156863,
+    "correlation": 0.7377640491743928,
+    "mean_abs_difference": 0.09651756032110079
+  },
+  "secondary": {
+    "thi_only": {
+      "text": "THI questionnaire alone (the best-known predictor of tinnitus treatment outcome)",
+      "characteristics": 1,
+      "auc": 0.7020376778162245,
+      "auc_ci": [
+        0.5957308430966378,
+        0.8001567398119123
+      ],
+      "accuracy": 0.6445098039215685
+    },
+    "age_thi": {
+      "text": "Age + THI",
+      "characteristics": 2,
+      "auc": 0.7354863514033064,
+      "auc_ci": [
+        0.6351980174081238,
+        0.8311547270955165
+      ],
+      "accuracy": 0.696078431372549
+    },
+    "published": {
+      "text": "The variables Cai et al. found significant: age, audiogram shape, THI",
+      "characteristics": 3,
+      "auc": 0.7647058823529412,
+      "auc_ci": [
+        0.6645605709876543,
+        0.8568762088974855
+      ],
+      "accuracy": 0.7186274509803923
+    },
+    "full_summary": {
+      "text": "Full model without the 14 single-frequency thresholds",
+      "characteristics": 9,
+      "auc": 0.7139561707035754,
+      "auc_ci": [
+        0.6098482674186468,
+        0.8082452221691351
+      ],
+      "accuracy": 0.6533333333333333
+    }
+  },
+  "sensitivity": [
+    {
+      "id": "main",
+      "text": "Main analysis (logistic regression, all 102 patients)",
+      "auc_reduced": 0.6881968473663975,
+      "auc_full": 0.6770472895040368,
+      "delta": -0.011149557862360715,
+      "ci": [
+        -0.09269407237105151,
+        0.0742137118813846
+      ]
+    },
+    {
+      "id": "no_copies",
+      "text": "Leaving out the 5 patients with copied audiograms (n = 97)",
+      "auc_reduced": 0.6568877551020408,
+      "auc_full": 0.6445578231292517,
+      "delta": -0.012329931972789088,
+      "ci": [
+        -0.10511374082585803,
+        0.07872675989914923
+      ]
+    },
+    {
+      "id": "summary",
+      "text": "Full model without the 14 single-frequency thresholds",
+      "auc_reduced": 0.6881968473663975,
+      "auc_full": 0.7139561707035754,
+      "delta": 0.025759323337177897,
+      "ci": null
+    },
+    {
+      "id": "forest",
+      "text": "Random forests instead of logistic regression",
+      "auc_reduced": 0.7031910803537101,
+      "auc_full": 0.6247597078046905,
+      "delta": -0.07843137254901966,
+      "ci": [
+        -0.1565514990328821,
+        -0.0027076175530610386
+      ]
+    }
+  ],
+  "confidence": {
+    "reduced": {
+      "coverage": 0.4666666666666667,
+      "accuracy_decided": 0.7070021706591082,
+      "accuracy_uncertain": 0.5930744261284804,
+      "n_likely": 21.8,
+      "n_unlikely": 25.8,
+      "n_uncertain": 54.4,
+      "likely_right": 14.0,
+      "unlikely_right": 19.65
+    },
+    "full": {
+      "coverage": 0.3573529411764706,
+      "accuracy_decided": 0.7304429763515075,
+      "accuracy_uncertain": 0.5722246363417017,
+      "n_likely": 18.8,
+      "n_unlikely": 17.65,
+      "n_uncertain": 65.55,
+      "likely_right": 12.05,
+      "unlikely_right": 14.45
+    }
+  },
+  "confidence_designated": {
+    "reduced": {
+      "coverage": 0.49019607843137253,
+      "accuracy_decided": 0.72,
+      "accuracy_uncertain": 0.5961538461538461,
+      "n_likely": 23,
+      "n_unlikely": 27,
+      "n_uncertain": 52,
+      "likely_right": 16,
+      "unlikely_right": 20
+    },
+    "full": {
+      "coverage": 0.39215686274509803,
+      "accuracy_decided": 0.675,
+      "accuracy_uncertain": 0.6129032258064516,
+      "n_likely": 21,
+      "n_unlikely": 19,
+      "n_uncertain": 62,
+      "likely_right": 12,
+      "unlikely_right": 15
+    }
+  },
+  "learning": {
+    "reduced": [
+      {
+        "size": 25,
+        "auc": 0.6270857362552865,
+        "range": [
+          0.5769703960015379,
+          0.679680891964629
+        ]
+      },
+      {
+        "size": 40,
+        "auc": 0.637681660899654,
+        "range": [
+          0.5884659746251442,
+          0.6788350634371395
+        ]
+      },
+      {
+        "size": 55,
+        "auc": 0.662472126105344,
+        "range": [
+          0.6199730872741254,
+          0.7036908881199537
+        ]
+      },
+      {
+        "size": 70,
+        "auc": 0.6829873125720874,
+        "range": [
+          0.6445021145713187,
+          0.7151864667435602
+        ]
+      },
+      {
+        "size": 81,
+        "auc": 0.6840561322568243,
+        "range": [
+          0.6581699346405229,
+          0.703287197231834
+        ]
+      }
+    ],
+    "full": [
+      {
+        "size": 25,
+        "auc": 0.5607766243752402,
+        "range": [
+          0.5066512879661668,
+          0.6147635524798154
+        ]
+      },
+      {
+        "size": 40,
+        "auc": 0.5899653979238755,
+        "range": [
+          0.5318723567858517,
+          0.6559400230680508
+        ]
+      },
+      {
+        "size": 55,
+        "auc": 0.6274894271434064,
+        "range": [
+          0.576163014225298,
+          0.6956555171088044
+        ]
+      },
+      {
+        "size": 70,
+        "auc": 0.6528642829680892,
+        "range": [
+          0.6122260668973473,
+          0.6997693194925029
+        ]
+      },
+      {
+        "size": 81,
+        "auc": 0.6691041906958862,
+        "range": [
+          0.6316416762783544,
+          0.7018838908112264
+        ]
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "thi50",
+      "text": "THI above 50 (Koizumi et al. suggested treatment for scores above 50)",
+      "accuracy": 0.6470588235294118,
+      "sensitivity": 0.5882352941176471,
+      "specificity": 0.7058823529411765
+    },
+    {
+      "id": "thi38",
+      "text": "THI 38 or more (moderate handicap or worse)",
+      "accuracy": 0.7058823529411765,
+      "sensitivity": 0.8235294117647058,
+      "specificity": 0.5882352941176471
+    },
+    {
+      "id": "young",
+      "text": "Younger than 45",
+      "accuracy": 0.6274509803921569,
+      "sensitivity": 0.6470588235294118,
+      "specificity": 0.6078431372549019
+    }
+  ],
+  "odds_ratios": [
+    {
+      "name": "age",
+      "per": 10,
+      "or": 0.75499640880801,
+      "ci": [
+        0.5829991346107415,
+        0.9306808878025109
+      ]
+    },
+    {
+      "name": "side=right",
+      "per": 1,
+      "or": 0.9821555586002747,
+      "ci": [
+        0.4749664277569853,
+        2.020499505399759
+      ]
+    },
+    {
+      "name": "side=both",
+      "per": 1,
+      "or": 0.8906303143509818,
+      "ci": [
+        0.27365047610661675,
+        2.933700873678271
+      ]
+    },
+    {
+      "name": "duration=1to3m",
+      "per": 1,
+      "or": 1.2852299073364974,
+      "ci": [
+        0.5952302553612572,
+        3.064296529263555
+      ]
+    },
+    {
+      "name": "duration=gt3m",
+      "per": 1,
+      "or": 0.6784650940883399,
+      "ci": [
+        0.22554155947153123,
+        1.9555106286384363
+      ]
+    },
+    {
+      "name": "thi",
+      "per": 10,
+      "or": 1.415932158287614,
+      "ci": [
+        1.1929694054183986,
+        1.7013324811589403
+      ]
+    }
+  ],
+  "final_C": 0.21544346900318823,
+  "full_top_coefficients": [
+    {
+      "name": "thi",
+      "standardized": 0.5694614417606882
+    },
+    {
+      "name": "age",
+      "standardized": -0.376938190054893
+    },
+    {
+      "name": "oth_4000",
+      "standardized": -0.3520390255425537
+    },
+    {
+      "name": "audiogram=steep",
+      "standardized": -0.34196054652621644
+    },
+    {
+      "name": "pitch=mid",
+      "standardized": 0.2559257655876684
+    },
+    {
+      "name": "audiogram=other",
+      "standardized": -0.20679420061406276
+    },
+    {
+      "name": "pitch=low",
+      "standardized": -0.17857392769413288
+    },
+    {
+      "name": "match=noise",
+      "standardized": -0.1633688809340914
+    }
+  ]
+}
