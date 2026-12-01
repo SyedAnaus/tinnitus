@@ -1,0 +1,151 @@
+{
+ "n": 123,
+ "generated": "2026-12-01",
+ "stop_at": 0.95,
+ "possible_questions": 28,
+ "min_thi_items": 5,
+ "adaptive": {
+  "questions": 9.414634146341463,
+  "questions_median": 7,
+  "thi_questions": 7.146341463414634,
+  "same_verdict": 0.943089430894309,
+  "same_verdict_ci": [
+   0.8871771478222904,
+   0.9721623748579659
+  ],
+  "stopped_early": 1,
+  "question_counts": {
+   "6": 23,
+   "7": 43,
+   "8": 25,
+   "9": 4,
+   "10": 1,
+   "11": 3,
+   "13": 2,
+   "15": 2,
+   "16": 3,
+   "17": 4,
+   "18": 5,
+   "20": 1,
+   "21": 3,
+   "22": 1,
+   "23": 2,
+   "27": 1
+  },
+  "mean_abs_change": 0.03992306632290526
+ },
+ "fixed": {
+  "questions": 12.1869918699187,
+  "questions_median": 8,
+  "thi_questions": 9.1869918699187,
+  "same_verdict": 0.959349593495935,
+  "same_verdict_ci": [
+   0.9083610166076456,
+   0.9825139014003265
+  ],
+  "stopped_early": 0.975609756097561,
+  "question_counts": {
+   "8": 67,
+   "9": 6,
+   "10": 1,
+   "11": 3,
+   "12": 2,
+   "13": 6,
+   "14": 3,
+   "15": 4,
+   "16": 2,
+   "17": 6,
+   "18": 4,
+   "19": 1,
+   "20": 1,
+   "21": 1,
+   "22": 4,
+   "23": 2,
+   "24": 1,
+   "25": 3,
+   "26": 2,
+   "27": 1,
+   "28": 3
+  },
+  "mean_abs_change": 0.04005038274661222
+ },
+ "adaptive_no_minimum": {
+  "questions": 7.162601626016261,
+  "questions_median": 5,
+  "thi_questions": 5.056910569105691,
+  "same_verdict": 0.9349593495934959,
+  "same_verdict_ci": [
+   0.8768940620641227,
+   0.9666777629522757
+  ],
+  "stopped_early": 1,
+  "question_counts": {
+   "2": 1,
+   "3": 34,
+   "4": 10,
+   "5": 26,
+   "6": 9,
+   "7": 13,
+   "8": 5,
+   "9": 2,
+   "10": 1,
+   "11": 2,
+   "13": 1,
+   "15": 2,
+   "16": 2,
+   "17": 4,
+   "18": 4,
+   "20": 1,
+   "21": 2,
+   "22": 1,
+   "23": 2,
+   "27": 1
+  },
+  "mean_abs_change": 0.05442679956690253
+ },
+ "verdicts_with_every_question": {
+  "likely": 6,
+  "uncertain": 40,
+  "unlikely": 77
+ },
+ "adaptive_by_verdict": {
+  "likely": {
+   "n": 6,
+   "questions": 8.833333333333334,
+   "same": 0.8333333333333334
+  },
+  "uncertain": {
+   "n": 40,
+   "questions": 10.975,
+   "same": 0.925
+  },
+  "unlikely": {
+   "n": 77,
+   "questions": 8.64935064935065,
+   "same": 0.961038961038961
+  }
+ },
+ "first_questions": [
+  [
+   "age > thi21 > thi18",
+   57
+  ],
+  [
+   "age > thi22 > thi18",
+   23
+  ],
+  [
+   "age > thi16 > thi18",
+   23
+  ],
+  [
+   "age > thi21 > duration",
+   16
+  ],
+  [
+   "age > thi22 > duration",
+   2
+  ]
+ ],
+ "note": "Real answers from 123 patients at Korean medicine clinics (Cheon 2024). The THI part was refitted without each patient's fold. The treatment model is the app's, from the 102 hospital patients."
+}

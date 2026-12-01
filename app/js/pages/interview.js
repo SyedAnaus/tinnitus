@@ -1,34 +1,40 @@
-// The interview: a chat on the left, the live profile on the right.
-// The engine (lib/interview.js) decides what to ask; this page talks, listens and draws.
+// The interview: a chat on the left, the live prediction on the right.
+// The engine (lib/intake.js) decides what to ask and when to stop; this page talks, listens and draws.
 
-import { audiogramChart, predictedPoints, ringGauge, typeBars } from "../charts.js";
-import { CLINICAL_QUESTIONS } from "../lib/clinical.js";
-import {
-  SHORT_LABELS, answer, answerText, createSession, plan, prefill, question, stopAdaptive, summarize, undo,
-} from "../lib/interview.js";
+import { audiogramChart, rangeMeter, ringGauge } from "../charts.js";
+import * as I from "../lib/intake.js";
 import { understand } from "../lib/nlu.js";
-import { RED_FLAG_QUESTIONS, LEVELS } from "../lib/redflags.js";
-import { entropy, measuredIndicators, observations, posterior } from "../lib/types.js";
-import { allModels, replayCases } from "../models.js";
+import { LEVELS, RED_FLAG_QUESTIONS } from "../lib/redflags.js";
+import { VERDICTS } from "../lib/response.js";
+import * as T from "../lib/thi.js";
+import { allModels } from "../models.js";
 import * as store from "../store.js";
-import { banner, chip, fill, h, icon, label, pct, sleep, typeColor } from "../ui.js";
+import { banner, chip, fill, h, icon, label, pct, sleep } from "../ui.js";
 
 const OPENERS = ["Got it.", "Thanks.", "Noted.", "OK.", "Thank you."];
 const reduceMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+const FREQS = [125, 250, 500, 1000, 2000, 4000, 8000];
+const DURATION_TEXT = { lt1m: "less than a month", "1to3m": "1 to 3 months", gt3m: "more than 3 months" };
+const AUDIOGRAM_TEXT = { flat: "flat", gentle: "gently sloping at high pitches", steep: "steeply sloping at high pitches", other: "another shape" };
+const REPLAY_TEXT = { age: "How old were they?", duration: "How long had they had tinnitus?", side: "Where did they hear it?", thi_total: "What was their THI score before treatment?" };
 
 export async function render(root) {
   const models = await allModels();
-  const { types } = models;
+  const { response, thi } = models;
   const params = new URLSearchParams(location.hash.split("?")[1] ?? "");
   let disposed = false;
   let busy = false;
-  let pending = null; // the question currently waiting for an answer
-  let replayCase = null;
+  let pending = null; // the question waiting for an answer
   let fast = false;
+  let replayCase = null;
+  let revealed = false;
 
-  let session = store.get("interview");
-  if (!session || session.version !== 2 || params.has("new") || params.has("replay") || session.mode === "replay") session = createSession(params.has("replay") ? "replay" : "patient");
-  let log = session.mode === "replay" ? [] : store.get("interviewLog") ?? [];
+  let session = store.get("intake");
+  const wantsReplay = params.has("replay");
+  if (!session || session.version !== 3 || params.has("new") || wantsReplay || session.mode === "replay") {
+    session = wantsReplay ? null : I.createSession("patient");
+  }
+  let log = !session || session.mode === "replay" ? [] : store.get("intakeLog") ?? [];
 
   // ---------- Layout ----------
   const ticker = h("div", { class: "ticker", "aria-label": "Live summary" });
@@ -40,37 +46,36 @@ export async function render(root) {
   const sendBtn = h("button", { class: "send", type: "button", "aria-label": "Send", disabled: true, onclick: () => send() }, icon("send"));
   const composer = h("div", { class: "composer" }, input, sendBtn);
   const undoBtn = h("button", { class: "icon-btn", type: "button", title: "Undo my last answer", "aria-label": "Undo my last answer", onclick: () => doUndo() }, icon("undo"));
+  const status = h("span", { class: "tiny faint" }, h("i", { class: "status-dot" }), wantsReplay ? "Replaying a real patient" : "Runs on this device");
   const chat = h("section", { class: "tile chat-tile", "aria-label": "Interview" },
     h("div", { class: "chat-head" },
       h("div", { class: "avatar" }, icon("wave")),
-      h("div", { class: "who" }, h("b", {}, "NOVA-T"), h("span", { class: "tiny faint" }, h("i", { class: "status-dot" }), session.mode === "replay" ? "Replaying a real survey participant" : "Adaptive interview · runs on this device")),
+      h("div", { class: "who" }, h("b", {}, "NOVA-T"), status),
       h("div", { class: "actions" }, undoBtn,
-        h("button", { class: "icon-btn", type: "button", title: "Replay a real case", "aria-label": "Replay a real survey participant", onclick: () => { location.hash = "#/interview?replay=1"; } }, icon("replay")),
+        h("button", { class: "icon-btn", type: "button", title: "Replay a real patient", "aria-label": "Replay a real patient", onclick: () => { location.hash = `#/interview?replay=${Date.now()}`; } }, icon("replay")),
         h("button", { class: "icon-btn", type: "button", title: "Start again", "aria-label": "Start again", onclick: restart }, icon("restart")))),
     messages, replies, composer);
-  const panel = h("aside", { class: "panel", "aria-label": "Live profile" });
+  const panel = h("aside", { class: "panel", "aria-label": "Live prediction" });
   const layout = h("div", { class: "interview", "data-view": "chat" }, chat, panel);
   const switcher = h("div", { class: "view-switch tabs" },
-    ...[["chat", "Chat"], ["profile", "Live profile"]].map(([id, text]) => h("button", { "aria-selected": String(id === "chat"), onclick: (e) => {
+    ...[["chat", "Chat"], ["profile", "Live prediction"]].map(([id, text]) => h("button", { "aria-selected": String(id === "chat"), onclick: (e) => {
       layout.dataset.view = id;
       for (const b of e.target.parentElement.children) b.setAttribute("aria-selected", String(b === e.target));
     } }, text)));
   root.append(ticker, switcher, layout);
 
   // ---------- Messages ----------
-  function scrollDown() {
-    messages.scrollTop = messages.scrollHeight;
-  }
+  const scrollDown = () => { messages.scrollTop = messages.scrollHeight; };
 
-  function addMessage(m, save = true) {
+  function addMessage(m, keep = true) {
     const el = h("div", { class: `msg ${m.from}` },
       h("div", { class: "bubble" }, m.node ?? m.text),
       m.found?.length ? h("div", { class: "found" }, m.found.map((f) => chip(f))) : null,
       m.meta ? h("div", { class: "meta" }, m.meta) : null);
     messages.append(el);
-    if (save && session.mode !== "replay") {
+    if (keep && session?.mode !== "replay") {
       log.push({ from: m.from, text: m.text ?? m.node?.textContent ?? "", meta: m.meta, found: m.found });
-      store.set("interviewLog", log);
+      store.set("intakeLog", log);
     }
     scrollDown();
     return el;
@@ -78,7 +83,7 @@ export async function render(root) {
 
   async function say(text, extra = {}) {
     if (disposed) return null;
-    const wait = fast || reduceMotion() ? 0 : Math.min(900, 280 + String(text ?? "").length * 6);
+    const wait = fast || reduceMotion() ? 0 : Math.min(900, 260 + String(text ?? "").length * 5);
     if (wait) {
       const typing = h("div", { class: "msg ai" }, h("div", { class: "typing", "aria-label": "NOVA-T is typing" }, h("i"), h("i"), h("i")));
       messages.append(typing);
@@ -89,95 +94,110 @@ export async function render(root) {
     if (disposed) return null;
     return addMessage({ from: "ai", text, ...extra });
   }
-
   const me = (text, meta) => addMessage({ from: "me", text, meta });
 
   // ---------- Saving and the live panel ----------
   function save() {
-    if (session.mode !== "replay") store.set("interview", session);
+    if (session.mode !== "replay") store.set("intake", session);
   }
 
   function refresh(current = null) {
-    const sum = summarize(session, { ...models, hearing: session.mode === "replay" ? null : store.get("hearing") });
+    const sum = I.summarize(session, models);
     drawTicker(sum, current);
     drawPanel(sum, current);
     undoBtn.disabled = !session.order.length || session.mode === "replay";
     return sum;
   }
 
-  function drawTicker(sum, current) {
-    const hasData = session.age != null;
-    const t = sum.top.type;
-    const flag = sum.flags[0];
-    fill(ticker,
-      item("Session", session.mode === "replay" ? "Replay · holdout" : "Patient", true),
-      h("i", { class: "sep" }),
-      item("Leading type", hasData ? h("span", {}, h("i", { class: "dot", style: { "--c": typeColor(t) } }), `${t.id} ${t.short} · ${pct(sum.top.p)}`) : "—"),
-      item("Hearing loss", sum.loss != null ? `${pct(sum.loss)} · ${sum.lossLevel.label}` : "—"),
-      item("Survey questions", `${sum.asked} / ${sum.total}${session.stop ? " · stopped" : ""}`),
-      item("Warning flags", flag ? `${sum.flags.length} · ${LEVELS[flag.level].title}` : "None"),
-      h("i", { class: "sep" }),
-      item("Model", `6 types · ${types.n.toLocaleString()} people`, true),
-      current ? item("Now asking", SHORT_LABELS[current] ?? current, true) : null);
-  }
-
   const item = (k, v, optional = false) => h("div", { class: optional ? "optional" : null }, h("span", { class: "k" }, k), h("span", { class: "v" }, v));
 
+  function drawTicker(sum, current) {
+    const p = sum.prediction;
+    const settled = session.stop || p.settled >= I.STOP_AT;
+    fill(ticker,
+      item("Session", session.mode === "replay" ? `Replay · patient ${session.caseId}` : "Patient", true),
+      h("i", { class: "sep" }),
+      item("Chance of benefit", `${pct(p.mean)} · ${pct(p.lo)}-${pct(p.hi)}`),
+      item("Verdict", `${settled ? "" : "leaning "}${VERDICTS[p.leading].short}`),
+      item("Settled", pct(p.settled)),
+      item("Questions", `${sum.asked} of ${sum.possible}`),
+      h("i", { class: "sep" }),
+      item("Model", `reduced · ${response.n} patients`, true),
+      current ? item("Now asking", I.SHORT[current] ?? `THI item ${I.itemIndex(current) + 1}`, true) : null);
+  }
+
   function drawPanel(sum, current) {
-    const hasData = session.age != null;
-    const t = sum.top.type;
-    const lead = h("section", { class: "tile slate p-lead" },
-      h("div", { class: "row spread" }, label(sum.pMeasured ? "Leading type · with hearing test" : "Leading type", null),
-        h("span", { class: "chip", style: { background: "rgba(255,255,255,0.12)", color: "inherit" } }, h("i", { class: "dot", style: { "--c": typeColor(t) } }), t.id)),
-      hasData
-        ? h("div", {}, h("div", { class: "type-name" }, t.name), h("p", { class: "small", style: { marginTop: "10px", opacity: 0.85 } }, t.summary))
-        : h("div", {}, h("div", { class: "type-name" }, "Listening..."), h("p", { class: "small", style: { marginTop: "10px", opacity: 0.85 } }, "Six types of tinnitus were found in national survey data. Each answer moves the odds.")),
+    const p = sum.prediction;
+    const settled = Boolean(session.stop) || p.settled >= I.STOP_AT;
+    const v = VERDICTS[p.leading];
+    const lead = h("section", { class: `tile slate p-lead verdict-${settled ? p.leading : "open"}` },
+      h("div", { class: "row spread" }, label("Chance sound therapy helps", null),
+        h("span", { class: "chip on-slate" }, settled ? v.label : `Leaning: ${v.short.toLowerCase()}`)),
       h("div", { class: "row spread", style: { alignItems: "end" } },
-        h("div", { class: "figure" }, hasData ? pct(sum.top.p) : "—", h("small", {}, "likely")),
-        h("a", { class: "arrow-btn", href: "#/types", title: "About the six types", "aria-label": "About the six types", style: { background: "var(--on-slate)", color: "var(--slate)" } }, icon("arrow"))));
-    const certainty = h("section", { class: "tile p-ring" },
-      ringGauge(hasData ? sum.certainty : 0, "certainty", hasData ? pct(sum.certainty) : "—"),
-      h("p", { class: "tiny faint", style: { margin: "6px 0 0" } }, `It stops asking at ${pct(types.rule.sure)}`));
-    const bars = h("section", { class: "tile" },
-      h("div", { class: "tile-head" }, label("All six types"), h("span", { class: "tiny faint" }, "probability")),
-      typeBars(types.types, sum.pMeasured ?? sum.p));
-    const lossLevel = sum.lossLevel;
-    const hearing = h("section", { class: "tile p-half" },
-      label("Hearing loss · estimate", "slate"),
-      h("div", { class: "figure", style: { margin: "14px 0 6px" } }, sum.loss != null ? pct(sum.loss) : "—"),
-      h("p", { class: "small muted" }, sum.loss != null
-        ? `${lossLevel.label}. When the model says this, ${pct(lossLevel.observed)} of people really had hearing loss on a hearing test.`
-        : "Needs your age first."),
-      sum.measured ? h("p", { class: "tiny" }, chip(`Measured: ${sum.measured.hl_grade} loss, ${sum.measured.hf_grade} high pitches`, "done")) : null);
-    const audio = h("section", { class: "tile p-half" },
-      label("Expected audiogram", "slate"),
-      hasData ? audiogramChart([
-        { label: "Expected from answers", color: "var(--slate-ink)", kind: "predicted", points: predictedPoints(sum.audiogram) },
-        ...(replayCase?.revealed ? [{ label: "Measured (hidden until the end)", color: "var(--signal)", points: replayCase.points }] : []),
-      ], { height: 220, compact: true }) : h("p", { class: "empty", style: { marginTop: "12px" } }, "Appears once there are answers."));
-    const dots = h("div", { class: "dots" }, sum.status.filter((x) => x.state !== "n/a").map((x) => {
-      const cls = x.id === current ? "current" : x.state === "answered" && x.source === "story" ? "story" : x.state;
-      return h("i", { class: cls, title: `${SHORT_LABELS[x.id] ?? x.id}: ${x.id === current ? "asking now" : { answered: "answered", unsure: "not sure", skipped: "skipped, not needed", pending: "not asked yet" }[x.state]}` });
+        h("div", { class: "figure" }, pct(p.mean)),
+        h("div", { class: "small", style: { textAlign: "right", opacity: 0.85 } }, `likely between`, h("br"), `${pct(p.lo)} and ${pct(p.hi)}`)),
+      rangeMeter(p),
+      h("p", { class: "tiny", style: { margin: 0, opacity: 0.8 } }, settled ? v.text
+        : "The range covers the model's own uncertainty and the answers it doesn't have yet. It narrows as you answer."));
+    const verdicts = p.verdicts;
+    const ring = h("section", { class: "tile p-ring" },
+      ringGauge(p.settled, "settled"),
+      h("p", { class: "tiny faint", style: { margin: "4px 0 8px" } }, `Stops at ${pct(I.STOP_AT)}`),
+      h("div", { class: "verdict-odds" },
+        [["likely", "Likely"], ["uncertain", "Can't tell"], ["unlikely", "Unlikely"]].map(([k, t]) =>
+          h("div", { class: k === p.leading ? "lead" : null }, h("span", {}, t), h("span", { class: "mono" }, pct(verdicts[k]))))));
+
+    const status = (id) => {
+      if (id === current) return h("span", { class: "now" }, "asking now");
+      const a = session.answers[id];
+      if (id in session.answers) return a == null ? h("span", { class: "faint" }, "not sure") : h("span", {}, I.answerText(id, a, models), session.sources[id] === "story" ? h("span", { class: "tiny faint" }, " · your words") : null);
+      return h("span", { class: "faint" }, session.stop ? "not needed" : "-");
+    };
+    const est = sum.thiEstimate;
+    const thiValue = sum.thiTotal != null
+      ? h("span", {}, `${sum.thiTotal} (${T.grade(sum.thiTotal).label.toLowerCase()})`)
+      : session.mode === "replay" ? status("thi_total")
+        : h("span", {}, sum.itemsAnswered ? `${est.known} so far · probably ${Math.round(est.lo)}-${Math.round(est.hi)}` : "probably " + `${Math.round(est.lo)}-${Math.round(est.hi)}`,
+          h("span", { class: "tiny faint" }, ` · ${sum.itemsAnswered} of 25 items`));
+    const dots = session.mode === "replay" ? null : h("div", { class: "dots" }, thi.order.map((i) => {
+      const id = `thi${i + 1}`;
+      const v2 = session.items[i];
+      const cls = id === current ? "current" : v2 != null ? "answered" : session.stop || session.thiSkipped || sum.thiTotal != null ? "skipped" : "";
+      return h("i", { class: cls, title: `THI item ${i + 1}: ${v2 != null ? T.answerOf(v2) : id === current ? "asking now" : cls === "skipped" ? "not needed" : "not asked yet"}` });
     }));
-    const questions = h("section", { class: "tile" },
-      h("div", { class: "tile-head" }, label("Survey questions"), h("span", { class: "mono small" }, `${sum.asked} of ${sum.total} asked`)),
-      dots,
-      h("div", { class: "legend", style: { marginTop: "12px" } },
-        h("span", {}, h("i", { class: "answered" }), "answered"), h("span", {}, h("i", { class: "story" }), "from your description"),
-        h("span", {}, h("i", { class: "skipped" }), "skipped: wouldn't change the result"), h("span", {}, h("i"), "not asked yet")));
-    const findings = h("section", { class: "tile" },
-      h("div", { class: "tile-head" }, label("Clinical features & flags"), h("span", { class: "tiny faint" }, "rules, not AI")),
-      sum.flags.length || sum.clinical.features.length
-        ? h("div", { class: "features" },
-          sum.flags.map((f) => h("div", { class: `feature flag ${f.level}` }, icon(f.level === "emergency" || f.level === "urgent" ? "alert" : "flag"),
-            h("div", {}, h("b", {}, f.title), h("span", { class: "small muted" }, f.advice), f.ref ? h("div", { class: "ref" }, f.ref) : null))),
-          sum.clinical.features.map((f) => h("div", { class: "feature" }, icon("check"),
-            h("div", {}, h("b", {}, f.title), f.ref ? h("div", { class: "ref" }, f.ref) : null))))
-        : h("p", { class: "empty" }, session.mode === "replay" ? "Survey participants weren't asked the clinical questions." : "These appear after the survey questions."));
-    const cta = h("a", { class: "tile cream row spread", href: "#/summary", style: { textDecoration: "none", alignItems: "end" } },
-      h("div", {}, label("For your audiologist", null), h("div", { class: "serif", style: { fontSize: "1.9rem", lineHeight: "1.05", marginTop: "10px" } }, "Clinician summary")),
-      h("span", { class: "arrow-btn" }, icon("arrow")));
-    fill(panel, lead, certainty, bars, hearing, audio, questions, findings, session.mode === "replay" ? null : cta);
+    const knows = h("section", { class: "tile" },
+      h("div", { class: "tile-head" }, label("What NOVA-T knows"), h("span", { class: "mono small" }, `${sum.asked} of ${sum.possible} questions`)),
+      h("dl", { class: "kv knows" },
+        h("dt", {}, "Age"), h("dd", {}, status("age"), sum.outOfRange ? h("div", { class: "tiny", style: { color: "var(--signal-ink)" } }, `Outside the study's ages (${response.population.age_range.join("-")})`) : null),
+        h("dt", {}, "How long"), h("dd", {}, status("duration")),
+        h("dt", {}, "Where"), h("dd", {}, status("side")),
+        h("dt", {}, "THI score"), h("dd", {}, thiValue)),
+      dots ? h("div", { style: { marginTop: "14px" } }, h("div", { class: "tiny faint", style: { marginBottom: "8px" } }, "Questionnaire items, in the order NOVA-T asks them"), dots,
+        h("div", { class: "legend", style: { marginTop: "10px" } },
+          h("span", {}, h("i", { class: "answered" }), "answered"), h("span", {}, h("i", { class: "skipped" }), "estimated, not asked"),
+          h("span", {}, h("i"), "not asked yet"))) : null);
+    const context = h("section", { class: "tile p-half" },
+      label("Behind the prediction", "slate"),
+      h("p", { class: "small muted", style: { margin: "12px 0 0" } }, `A reduced model trained on ${response.n} patients who had 7 days of sound masking (Cai et al. 2017). `
+        + `In that study, adding a full hearing test and tinnitus matching (23 characteristics) didn't predict better: AUC ${response.evaluation.full.auc.toFixed(2)} vs ${response.evaluation.reduced.auc.toFixed(2)}.`),
+      h("a", { class: "tiny", href: "#/method" }, "How this was tested"));
+    const cta = session.mode === "replay" ? null : h("a", { class: "tile cream p-half cta", href: "#/summary" },
+      label("For the audiologist", null),
+      h("div", { class: "row spread", style: { alignItems: "end" } }, h("div", { class: "serif", style: { fontSize: "1.7rem", lineHeight: "1.05" } }, "Clinician summary"), h("span", { class: "arrow-btn" }, icon("arrow"))));
+    fill(panel, lead, ring, knows, revealTile(), context, cta);
+  }
+
+  // After a replay: the real outcome, the full model's prediction and what it saw.
+  function revealTile() {
+    if (!replayCase || !revealed) return null;
+    const c = replayCase;
+    return h("section", { class: "tile reveal" },
+      h("div", { class: "tile-head" }, label("The real patient"), chip(c.responded ? "responded" : "did not respond", c.responded ? "yes" : "")),
+      h("p", { class: "small muted", style: { margin: "0 0 10px" } }, `What the full model also saw: audiogram ${AUDIOGRAM_TEXT[c.audiogram]}, hearing threshold ${Math.round(c.pta)} dB in the tinnitus ear, tinnitus pitch ${c.pitch}, loudness ${Math.round(c.loudness)} dB, matched with a ${c.match === "tone" ? "pure tone" : "noise band"}.`),
+      audiogramChart([
+        { label: "Tinnitus ear", color: "var(--reduced)", points: FREQS.map((f, i) => ({ frequency: f, value: c.tin[i] })) },
+        { label: "Other ear", color: "var(--full)", dashed: true, points: FREQS.map((f, i) => ({ frequency: f, value: c.oth[i] })) },
+      ], { height: 200 }));
   }
 
   // ---------- Asking ----------
@@ -187,14 +207,14 @@ export async function render(root) {
     requestAnimationFrame(scrollDown);
     if (!q) return;
     if (q.kind === "number") {
-      const box = h("input", { type: "number", min: q.min, max: q.max, inputmode: "numeric", "aria-label": "Your age", placeholder: "Age",
+      const box = h("input", { type: "number", min: q.min, max: q.max, inputmode: "numeric", "aria-label": q.id === "age" ? "Age" : "THI score", placeholder: q.id === "age" ? "Age" : "0-100",
         onkeydown: (e) => { if (e.key === "Enter") ok.click(); } });
       const ok = h("button", { class: "reply go", type: "button", onclick: () => {
         const v = Number(box.value);
-        if (!(v >= q.min && v <= q.max)) { box.focus(); box.setCustomValidity?.("Enter an age from 18 to 110"); box.reportValidity?.(); return; }
+        if (box.value === "" || !(v >= q.min && v <= q.max)) { box.focus(); box.setCustomValidity?.(`Enter a number from ${q.min} to ${q.max}`); box.reportValidity?.(); return; }
         submit(q, Math.round(v));
       } }, "OK");
-      fill(replies, h("div", { class: "age-input", style: { padding: 0 } }, box, ok));
+      fill(replies, h("div", { class: "age-input" }, box, ok), q.id === "age" ? null : h("button", { class: "reply unsure", type: "button", onclick: () => submit(q, "unsure") }, "Not sure"));
       setTimeout(() => box.focus(), 50);
       return;
     }
@@ -214,39 +234,50 @@ export async function render(root) {
         e.currentTarget.setAttribute("aria-pressed", String(chosen.has(o.id)));
         done.disabled = !chosen.size;
       } }, o.label));
-      fill(replies, buttons, q.none ? h("button", { class: "reply", type: "button", onclick: () => submit(q, [q.none.id]) }, q.none.label) : null, done);
+      fill(replies, buttons, h("button", { class: "reply", type: "button", onclick: () => submit(q, [q.none.id]) }, q.none.label), done);
       return;
     }
-    fill(replies, q.options.map((o) => h("button", { class: "reply", type: "button", onclick: () => submit(q, o.id) }, o.label)),
-      q.id === "safety" ? null : h("button", { class: "reply unsure", type: "button", onclick: () => submit(q, "unsure") }, "Not sure"));
+    const extra = I.isThi(q.id)
+      ? h("button", { class: "reply unsure", type: "button", onclick: () => skipQuestionnaire() }, icon("skip"), "Skip the rest of the questionnaire")
+      : h("button", { class: "reply unsure", type: "button", onclick: () => submit(q, "unsure") }, "Not sure");
+    fill(replies, q.options.map((o) => h("button", { class: "reply", type: "button", onclick: () => submit(q, o.id) }, o.label)), extra);
   }
 
   async function ask(step) {
     const q = step.question;
-    let why = null;
-    if (step.phase === "adaptive") why = whyBox(step);
-    const node = h("div", {}, h("div", {}, q.text), why);
-    if (q.try) node.prepend(h("div", { class: "label", style: { marginBottom: "6px", color: "var(--signal-ink)" } }, "Try it now"));
-    await say(q.text, { node });
+    const why = session.mode === "replay" ? null : whyBox(step);
+    const head = I.isThi(q.id) ? h("div", { class: "label", style: { marginBottom: "6px", color: "var(--signal-ink)" } }, `Questionnaire · THI item ${q.n}`) : null;
+    const text = questionText(q);
+    await say(text, { node: h("div", {}, head, h("div", {}, text), why) });
     if (disposed) return;
     refresh(q.id);
     if (session.mode === "replay") return replayAnswer(q);
     showReplies(q);
   }
 
+  function questionText(q) {
+    if (session.mode === "replay") return REPLAY_TEXT[q.id] ?? q.text;
+    if (q.id === "age" && !session.order.some((k) => k !== "safety" && k !== "story")) return "Let's start with the basics. How old are you?";
+    return q.text;
+  }
+
   function whyBox(step) {
-    const { why, gain, p } = step;
-    const A = types.types[why.a];
-    const B = types.types[why.b];
-    const label = question(step.question.id).options.find((o) => o.id === why.option)?.label ?? why.option;
-    const row = (t, share) => [h("span", { class: "tiny", style: { display: "flex", alignItems: "center", gap: "6px" } }, h("i", { class: "dot", style: { width: "8px", height: "8px", borderRadius: "2px", background: typeColor(t), display: "inline-block" } }), t.short),
-      h("div", { class: "track hatched" }, h("i", { style: { width: `${share * 100}%`, "--c": typeColor(t) } })), h("span", { class: "mono tiny" }, pct(share))];
+    const w = step.why;
+    if (!w) return null;
+    const left = I.candidates(session, models).length;
+    const move = Math.abs(w.high - w.low) >= 0.02
+      ? `Depending on the answer, my estimate could land anywhere from ${pct(w.low)} to ${pct(w.high)}.`
+      : "This answer won't move my estimate much, but it's still the most useful question left.";
+    const reason = step.question.id === "age"
+      ? "I always start with age: it's quick and it moves the estimate a lot."
+      : w.minimum
+        ? `My answer is nearly settled, but I never estimate the questionnaire from fewer than ${I.RULES.minThiItems} of its answers.`
+        : `Of the ${left} questions I could ask now, this one is the most likely to settle the answer.`;
     return h("details", { class: "why" },
       h("summary", {}, icon("spark"), "Why this question?"),
       h("div", { class: "why-box" },
-        h("div", {}, `My top guesses are ${A.short} (${pct(p[why.a])}) and ${B.short} (${pct(p[why.b])}). People in those groups answer this differently, for example "${label}":`),
-        h("div", { class: "cmp" }, row(A, why.pa), row(B, why.pb)),
-        h("div", { style: { marginTop: "10px" } }, `Of the questions left, this one is expected to tell me the most: ${gain.toFixed(2)} bits, out of ${entropy(p).toFixed(2)} bits of uncertainty left.`)));
+        h("p", { style: { margin: 0 } }, `${move} ${reason}`),
+        I.isThi(step.question.id) ? h("p", { style: { margin: "8px 0 0" } }, "Questionnaire items come in the order that predicts the rest best, learned from 123 patients who answered all 25. The items I skip are estimated, with a range.") : null));
   }
 
   // ---------- Answering ----------
@@ -254,19 +285,19 @@ export async function render(root) {
     if (busy) return;
     busy = true;
     showReplies(null);
-    const before = session.age != null ? posterior(types, observations(types, { age: session.age, answers: session.answers })) : null;
+    const before = session.story ? I.predict(session, models).mean : null;
     if (q.id === "story") {
       if (value.skipped) {
         me(shown ?? "Skip");
-        session = answer(session, "story", { skipped: true });
+        session = I.answer(session, "story", { skipped: true });
       } else if ((await readStory(value.text)) === "crisis") {
         save();
         busy = false;
         return;
       }
     } else {
-      me(shown ?? answerText(q.id, value));
-      session = answer(session, q.id, value, session.mode === "replay" ? "replay" : "chat");
+      me(shown ?? shownAnswer(q, value));
+      session = I.answer(session, q.id, value, session.mode === "replay" ? "replay" : "chat");
     }
     save();
     await reflect(q, value, before);
@@ -274,29 +305,32 @@ export async function render(root) {
     await advance();
   }
 
+  function shownAnswer(q, value) {
+    if (q.id !== "safety") return I.answerText(q.id, value, models);
+    return value.map((id) => [...q.options, q.none].find((o) => o.id === id)?.label ?? id).join("; ");
+  }
+
   async function reflect(q, value, before) {
     if (q.id === "safety") {
       const chosen = value.filter((v) => v !== "none");
       if (!chosen.length) return say("Thanks. Nothing there needs urgent care.");
-      const flags = RED_FLAG_QUESTIONS.filter((f) => chosen.includes(f.id));
-      for (const f of flags) await say(f.advice, { node: banner(f.level, LEVELS[f.level].title, f.advice, f.ref) });
+      for (const f of RED_FLAG_QUESTIONS.filter((x) => chosen.includes(x.id))) await say(f.advice, { node: banner(f.level, LEVELS[f.level].title, f.advice, f.ref) });
       return;
     }
-    if (!before || !SHORT_LABELS[q.id] || CLINICAL_QUESTIONS.some((c) => c.id === q.id) || value === "unsure") return;
-    const after = posterior(types, observations(types, { age: session.age, answers: session.answers }));
-    const deltas = after.map((v, k) => ({ k, d: v - before[k] })).sort((a, b) => b.d - a.d);
-    const up = deltas[0];
-    if (session.mode === "replay" && fast) return;
-    if (up.d >= 0.08) {
-      const t = types.types[up.k];
-      await say(`${OPENERS[session.order.length % OPENERS.length]} That makes "${t.name}" more likely (${pct(before[up.k])} → ${pct(after[up.k])}).`);
+    if (before == null || q.id === "story" || value === "unsure" || (session.mode === "replay" && fast)) return;
+    const after = I.predict(session, models).mean;
+    if (Math.abs(after - before) >= 0.08) {
+      await say(`${OPENERS[session.order.length % OPENERS.length]} That moves my estimate ${after > before ? "up" : "down"}: ${pct(before)} → ${pct(after)}.`);
+    }
+    if (q.id === "age" && I.summarize(session, models).outOfRange) {
+      await say(`Just so you know: the patients I learned from were ${response.population.age_range.join(" to ")} years old, so treat my estimate with extra caution.`);
     }
   }
 
   async function readStory(text) {
     me(text);
-    const res = understand(text);
-    session = answer(session, "story", { text });
+    const res = understand(text, { expecting: I.STORY_QUESTION });
+    session = I.answer(session, "story", { text });
     if (res.crisis) {
       await crisis();
       return "crisis";
@@ -305,17 +339,30 @@ export async function render(root) {
       const f = RED_FLAG_QUESTIONS.find((x) => x.id === id);
       await say(f.advice, { node: banner(f.level, LEVELS[f.level].title, `You mentioned something that sounds like this. ${f.advice}`, f.ref) });
     }
-    const found = Object.entries(res.answers).filter(([id]) => question(id) || id === "age");
+    const found = Object.entries(res.answers).filter(([id]) => ["age", "side", "duration", "thi_total"].includes(id));
     if (!found.length) return say("Thanks for describing it. I'll ask about the details one at a time.");
-    session = prefill(session, Object.fromEntries(found));
-    await say(`Thanks, that's really helpful. Here's what I picked up. I won't ask about these again (use undo if I got something wrong):`,
-      { found: found.map(([id, v]) => `${SHORT_LABELS[id] ?? id}: ${answerText(id, v)}`) });
+    session = I.prefill(session, Object.fromEntries(found));
+    await say("Thanks, that's really helpful. Here's what I picked up. I won't ask about these again (use undo if I got something wrong):", { found: found.map(([id, v]) => foundText(id, v)) });
   }
+
+  const foundText = (id, v) => `${I.SHORT[id]}: ${I.answerText(id, v, models)}`;
 
   async function crisis() {
     await say("I'm really sorry you're going through this.", { node: banner("emergency", "Please talk to someone now",
       "In the US, call or text 988 (Suicide & Crisis Lifeline). Elsewhere, call your local emergency number. Tinnitus can be very distressing, and help is available.", "NICE 1.2.1") });
     fill(replies, h("button", { class: "reply", type: "button", onclick: () => advance() }, "I'm safe, continue"));
+  }
+
+  async function skipQuestionnaire() {
+    if (busy) return;
+    busy = true;
+    showReplies(null);
+    me("Skip the rest of the questionnaire");
+    session = I.skipThi(session);
+    save();
+    await say("No problem. I'll estimate the rest of the questionnaire from your answers so far. That leaves my range a bit wider.");
+    busy = false;
+    await advance();
   }
 
   // Typed messages: an answer to the current question, more details, or both.
@@ -333,20 +380,28 @@ export async function render(root) {
       return crisis();
     }
     let value = res.expected;
-    if (q?.kind === "number") value = res.answers.age ?? (Number(text) >= q.min && Number(text) <= q.max ? Math.round(Number(text)) : null);
+    if (q?.kind === "number") {
+      const n = Number(text.replace(/[^\d.]/g, ""));
+      value = q.id === "age" ? res.answers.age ?? (n >= q.min && n <= q.max ? Math.round(n) : null) : res.answers.thi_total ?? (text.trim() !== "" && n >= 0 && n <= 100 ? Math.round(n) : null);
+    }
     if (q?.id === "safety" && value != null && !Array.isArray(value)) value = value === "no" || value === "unsure" ? ["none"] : null;
-    const extra = Object.entries(res.answers).filter(([id]) => id !== q?.id && (id === "age" ? session.age == null : !(id in session.answers) && question(id)));
+    if (q && I.isThi(q.id) && value === "unsure") {
+      me(text);
+      await say("The questionnaire only has yes, sometimes or no. Pick the closest, or skip the rest of it.");
+      return showReplies(q);
+    }
+    const extra = Object.entries(res.answers).filter(([id]) => id !== q?.id && (id === "thi_total" ? session.thiTotal == null : (["age", "side", "duration"].includes(id) && !(id in session.answers))));
     if (q && value != null) {
-      if (extra.length) session = prefill(session, Object.fromEntries(extra));
-      await submit(q, value, `${text}`);
-      if (extra.length) await say("I also noted:", { found: extra.map(([id, v]) => `${SHORT_LABELS[id] ?? id}: ${answerText(id, v)}`) });
+      if (extra.length) session = I.prefill(session, Object.fromEntries(extra), "chat");
+      await submit(q, value, text);
+      if (extra.length) await say("I also noted:", { found: extra.map(([id, v]) => foundText(id, v)) });
       return;
     }
     me(text);
     if (extra.length) {
-      session = prefill(session, Object.fromEntries(extra));
+      session = I.prefill(session, Object.fromEntries(extra), "chat");
       save();
-      await say("Thanks, I noted that:", { found: extra.map(([id, v]) => `${SHORT_LABELS[id] ?? id}: ${answerText(id, v)}`) });
+      await say("Thanks, I noted that:", { found: extra.map(([id, v]) => foundText(id, v)) });
       return advance();
     }
     await say(q ? "Sorry, I didn't quite catch that. Could you pick one of the options below, or say it another way?" : "Thanks! Use the buttons below to carry on.");
@@ -354,18 +409,18 @@ export async function render(root) {
   }
 
   async function doUndo() {
-    if (busy || !session.order.length) return;
+    if (busy || !session.order.length || session.mode === "replay") return;
     const id = session.order.at(-1);
-    session = undo(session);
+    session = I.undo(session);
     save();
-    addMessage({ from: "note", text: `Undid: ${SHORT_LABELS[id] ?? id}.` });
+    addMessage({ from: "note", text: `Undid: ${I.SHORT[id] ?? (I.isThi(id) ? `THI item ${I.itemIndex(id) + 1}` : id)}.` });
     await advance();
   }
 
   function restart() {
-    if (session.order.length && session.mode !== "replay" && !confirm("Start a new interview? Your current answers will be cleared.")) return;
-    store.set("interview", null);
-    store.set("interviewLog", null);
+    if (session?.order.length > 2 && session.mode !== "replay" && !confirm("Start a new interview? Your current answers will be cleared.")) return;
+    store.set("intake", null);
+    store.set("intakeLog", null);
     location.hash = `#/interview?new=${Date.now()}`;
   }
 
@@ -373,33 +428,39 @@ export async function render(root) {
   let introduced = false;
   async function advance() {
     if (disposed) return;
-    const step = plan(session, models);
-    if (step.phase === "adaptive-stop") {
-      session = stopAdaptive(session, step);
+    const step = I.plan(session, models);
+    if (step.phase === "stop") {
+      session = I.stopInterview(session, step);
       save();
-      const t = types.types[step.p.indexOf(Math.max(...step.p))];
-      const n = step.remaining.length;
-      await say(step.reason === "sure"
-        ? `I'm now ${pct(Math.max(...step.p))} sure your answers fit "${t.name}". The other ${n} survey question${n === 1 ? "" : "s"} wouldn't change that, so I'll skip ${n === 1 ? "it" : "them"}.`
-        : step.reason === "no-gain"
-          ? `Your profile is mostly "${t.name}" (${pct(Math.max(...step.p))}). None of the ${n} remaining survey questions would tell me much more, so I'll skip them.`
-          : `That's all the survey questions. Your profile is mostly "${t.name}" (${pct(Math.max(...step.p))}).`);
-      if (session.mode !== "replay") await say("Now a few questions about what your tinnitus is like. These follow clinical guidelines (NICE) and published criteria rather than the AI model, so they can pick up things a doctor should check.");
-      return advance();
+      const skipped = step.remaining?.length ?? 0;
+      const sum = I.summarize(session, models);
+      if (step.reason === "settled") {
+        const left = session.mode === "replay" ? `${skipped} question${skipped === 1 ? "" : "s"}` : thiLeft(sum, skipped);
+        await say(`I'm now ${pct(step.prediction.settled)} sure that more questions wouldn't change my answer, so I'll stop here${skipped ? ` and skip ${left}` : ""}.`);
+      }
+      return finish();
     }
     refresh(step.question?.id ?? null);
     if (step.phase === "safety" && !introduced) {
       introduced = true;
-      await say("Hi, I'm NOVA-T. I'll ask about your hearing and your tinnitus, one question at a time. I pick each question to learn the most about which type of tinnitus you have, and I stop as soon as I'm sure, so it's usually short.");
-      await say("This is a science fair prototype, not a diagnosis. Your answers stay on this device.");
+      await say("Hi, I'm NOVA-T. I estimate whether sound therapy is likely to help someone's tinnitus, using only things you can tell me: no hearing test needed.");
+      await say("I ask the most useful question each time and stop as soon as more answers wouldn't change my answer. This is a science fair prototype, not medical advice, and your answers stay on this device.");
     }
     if (step.phase === "emergency") {
       await say("Please stop here and get help now. The interview can wait.");
       fill(replies, h("button", { class: "reply", type: "button", onclick: restart }, "Start again"));
       return;
     }
-    if (step.phase === "done") return finish();
+    // "done" straight away means a finished interview was reopened; after extra questions, give the updated answer.
+    if (step.phase === "done") return finish(!session.more);
     return ask(step);
+  }
+
+  function thiLeft(sum, skipped) {
+    const items = 25 - sum.itemsAnswered;
+    const others = skipped - (session.thiSkipped || sum.thiTotal != null ? 0 : 1);
+    if (sum.thiTotal != null || session.thiSkipped) return `${skipped} question${skipped === 1 ? "" : "s"}`;
+    return [items ? `${items} questionnaire item${items === 1 ? "" : "s"}` : null, others > 0 ? `${others} other question${others === 1 ? "" : "s"}` : null].filter(Boolean).join(" and ");
   }
 
   async function finish(quiet = false) {
@@ -408,89 +469,100 @@ export async function render(root) {
     if (session.mode === "replay") return reveal(sum);
     session = { ...session, finished: session.finished ?? new Date().toISOString() };
     save();
-    const t = sum.top.type;
-    const skipped = sum.status.filter((x) => x.state === "skipped").length;
+    const p = sum.prediction;
+    const v = VERDICTS[p.leading];
     if (!quiet) {
-      await say(`That's everything. Your answers fit "${t.name}" best (${pct(sum.top.p)}). ${t.summary}`);
-      if (sum.loss != null) await say(`The chance of measurable hearing loss is about ${pct(sum.loss)} (${sum.lossLevel.label.toLowerCase()}). A hearing test would settle it, and it also sharpens the type.`);
-      await say(`I asked ${sum.asked} survey questions and skipped ${skipped} that wouldn't have changed the result${sum.clinical.features.length ? `, and found ${sum.clinical.features.length} clinical feature${sum.clinical.features.length === 1 ? "" : "s"} worth mentioning` : ""}.`);
+      const lead = p.leading === "uncertain"
+        ? `My answer: I can't tell. My estimate is ${pct(p.mean)}, but it could be anywhere from ${pct(p.lo)} to ${pct(p.hi)}, and the versions of my model disagree about which side of 50% it falls.`
+        : `My answer: ${v.label.toLowerCase()} from sound therapy. My estimate is ${pct(p.mean)} (likely between ${pct(p.lo)} and ${pct(p.hi)}), and at least 9 in 10 versions of my model agree.`;
+      await say(lead);
+      const total = sum.thiTotal ?? null;
+      const thiWords = total != null ? `a THI score of ${total} (${T.grade(total).label.toLowerCase()} handicap)` : `a THI score of about ${Math.round(sum.thiEstimate.mean)}`;
+      await say(`That's based on ${[sum.inputs.age != null ? `age ${sum.inputs.age}` : null, sum.inputs.duration ? `tinnitus for ${DURATION_TEXT[sum.inputs.duration]}` : null, thiWords].filter(Boolean).join(", ")}. `
+        + `I learned from ${response.n} hospital patients; when I gave them a verdict without having trained on them, it was right ${pct(response.evaluation.confidence.reduced.accuracy_decided)} of the time.`);
+      if (session.items[4] === 4 || session.items[22] === 4) {
+        await say("You said tinnitus makes you feel desperate or unable to cope.", { node: banner("consider", "You don't have to manage this alone",
+          "Please tell your doctor or audiologist how much it is affecting you; there is help for the distress tinnitus causes. If you ever have thoughts of harming yourself, call or text 988 (US) or your local emergency number.", "NICE 1.2.1, 1.5.4") });
+      }
     }
+    const more = I.candidates(session, models).length && !session.more;
     fill(replies,
       h("a", { class: "reply go", href: "#/summary" }, "Open the clinician summary"),
-      h("a", { class: "reply", href: "#/measure" }, "Refine with a hearing test"),
-      skipped ? h("button", { class: "reply", type: "button", onclick: () => { session = { ...session, more: true }; save(); advance(); } }, "Ask me the skipped questions") : null);
+      more ? h("button", { class: "reply", type: "button", onclick: () => { session = { ...session, more: true, thiSkipped: false }; save(); advance(); } }, "Answer the skipped questions anyway") : null,
+      h("a", { class: "reply", href: `#/interview?replay=${Date.now()}` }, "Replay a real patient"),
+      h("button", { class: "reply", type: "button", onclick: restart }, "Start again"));
   }
 
-  // ---------- Replay a real survey participant ----------
+  // ---------- Replay a real patient from the study ----------
   async function startReplay() {
-    const { cases, freqs } = await replayCases();
-    const n = Number(params.get("case"));
-    const i = Number.isInteger(n) && n >= 0 && n < cases.length ? n : Math.floor(Math.random() * cases.length);
-    const c = cases[i];
-    const toPoints = (list) => list.map((mean, k) => ({ frequency: freqs[k], mean }));
-    replayCase = { index: i, ...c, points: toPoints(c.audiogram.R.map((r, k) => (r + c.audiogram.L[k]) / 2)), revealed: false };
-    await say(`Replaying participant #${i + 1} of ${cases.length} from the holdout: real people from the US national survey whom no model ever trained on. I'll answer with their real answers. Their measured audiogram stays hidden until the end.`);
+    const cases = response.patients;
+    const asked = Number(params.get("case"));
+    const c = cases.find((p) => p.id === asked) ?? cases[Math.floor(Math.random() * cases.length)];
+    replayCase = c;
+    session = I.createSession("replay", { caseId: c.id, fold: c.fold });
+    composer.hidden = true;
+    refresh(null);
+    await say(`Replaying patient ${c.id} of ${cases.length} from the study, with their real answers. I'm using the version of me that never trained on this patient, and their real outcome stays hidden until the end.`);
     fill(replies, h("button", { class: "reply", type: "button", onclick: () => { fast = true; } }, "Skip to the end"));
-    session = answer(session, "age", c.age, "replay");
-    me(`${c.age}`, "their answer");
     await advance();
   }
 
   async function replayAnswer(q) {
-    if (fast || reduceMotion()) await sleep(0);
-    else await sleep(500);
-    const value = replayCase.answers[q.id] ?? "unsure";
-    await submitReplay(q, value);
-  }
-
-  async function submitReplay(q, value) {
-    const before = posterior(types, observations(types, { age: session.age, answers: session.answers }));
-    me(answerText(q.id, value), "their answer");
-    session = answer(session, q.id, value, "replay");
+    await sleep(fast || reduceMotion() ? 0 : 450);
+    const c = replayCase;
+    const value = { age: c.age, duration: c.duration, side: c.side, thi_total: c.thi }[q.id];
+    const before = I.predict(session, models).mean;
+    me(q.id === "thi_total" ? `${value} (${T.grade(value).label.toLowerCase()} handicap)` : I.answerText(q.id, value, models), "their answer");
+    session = I.answer(session, q.id, value, "replay");
     await reflect(q, value, before);
     await advance();
   }
 
   async function reveal(sum) {
     const c = replayCase;
-    const measured = measuredIndicators({ R: c.audiogram.R, L: c.audiogram.L });
-    const full = posterior(types, observations(types, { age: c.age, answers: c.answers, measured }));
-    const truth = full.indexOf(Math.max(...full));
-    const guess = sum.p.indexOf(Math.max(...sum.p));
-    const hadLoss = measured.hl_grade !== "normal";
-    c.revealed = true;
+    const p = sum.prediction;
+    const asked = sum.asked;
+    await say(`Done after ${asked} of 4 questions. My answer: ${VERDICTS[p.leading].label.toLowerCase()} (${pct(p.mean)}, likely ${pct(p.lo)}-${pct(p.hi)}).`);
+    revealed = true;
     refresh(null);
-    const T = types.types;
-    await say(`Done after ${sum.asked} of ${sum.total} survey questions. My answer: "${T[guess].name}" (${pct(sum.p[guess])} sure).`);
-    await say("Now the reveal: their real hearing test, which I never saw.", { node: h("div", { class: "stack", style: { "--stack": "10px" } },
-      h("div", {}, "Now the reveal: their real hearing test, which I never saw."),
-      h("div", { class: "row" },
-        chip(guess === truth ? "Same type as with the hearing test" : `With the hearing test: ${T[truth].short}`, guess === truth ? "done" : "signal"),
-        chip(`Measured: ${hadLoss ? `${measured.hl_grade} hearing loss` : "no hearing loss"} (I said ${pct(sum.loss)})`, (sum.loss >= 0.4) === hadLoss ? "done" : "signal")),
-      audiogramChart([
-        { label: "Expected from answers", color: "var(--slate-ink)", kind: "predicted", points: predictedPoints(sum.audiogram) },
-        { label: "Their measured audiogram (average of both ears)", color: "var(--signal)", points: c.points },
-      ], { height: 240, compact: true })) });
-    await say(guess === truth
-      ? "The interview matched the type their full hearing test points to. Across the whole holdout that happens about 79% of the time."
-      : "This time the hearing test points to a different type. Across the whole holdout the interview matches about 79% of the time, which is why the app offers a hearing test to refine it.");
+    const right = p.leading === "uncertain" ? null : (p.leading === "likely") === (c.responded === 1);
+    const card = h("div", { class: "stack", style: { "--stack": "10px" } },
+      h("div", {}, "Now the reveal. After 7 days of sound masking, this patient ", h("b", {}, c.responded ? "responded" : "did not respond"), c.responded ? ": their THI improved by 7 points or more." : ": their THI improved by less than 7 points."),
+      h("div", { class: "compare" },
+        compareRow("NOVA-T (reduced)", `${asked} questions`, p.mean, p.leading, "var(--reduced)"),
+        compareRow("Full model", "23 characteristics", c.full.mean, c.full.verdict, "var(--full)")),
+      h("div", { class: "row" }, chip(right == null ? "NOVA-T didn't pick a side" : right ? "NOVA-T was right" : "NOVA-T was wrong this time", right ? "yes" : right === false ? "signal" : "")));
+    await say("Now the reveal.", { node: card });
+    await say(right == null
+      ? `When NOVA-T can't tell, it says so. Across all ${response.n} patients, the ones it couldn't call really were close to a coin flip.`
+      : right ? `Across all ${response.n} patients, NOVA-T's verdicts were right ${pct(response.evaluation.confidence.reduced.accuracy_decided)} of the time. The full clinical model was right ${pct(response.evaluation.confidence.full.accuracy_decided)} of the time, but gave fewer verdicts.`
+        : `It happens: across all ${response.n} patients its verdicts were right ${pct(response.evaluation.confidence.reduced.accuracy_decided)} of the time, not always. That's why it reports a range and a verdict only when it's confident.`);
     fill(replies,
-      h("a", { class: "reply go", href: `#/interview?replay=${Date.now()}` }, "Replay another person"),
+      h("a", { class: "reply go", href: `#/interview?replay=${Date.now()}` }, "Replay another patient"),
+      h("a", { class: "reply", href: `#/patients?p=${c.id}` }, "See this patient in the data"),
       h("a", { class: "reply", href: `#/interview?new=${Date.now()}` }, "Start my own interview"));
   }
 
+  function compareRow(name, sub, mean, verdict, color) {
+    return h("div", { class: "compare-row" },
+      h("i", { class: "sw", style: { background: color } }),
+      h("div", {}, h("b", {}, name), h("div", { class: "tiny faint" }, sub)),
+      h("div", { class: "mono" }, pct(mean)),
+      h("div", { class: "small" }, VERDICTS[verdict].short));
+  }
+
   // ---------- Start ----------
-  for (const m of log) addMessage(m, false);
-  if (session.mode === "replay") {
-    composer.hidden = true;
-    refresh(null);
+  if (wantsReplay) {
     startReplay();
-  } else if (session.finished && !session.more) {
-    finish(log.length > 0);
   } else {
-    if (log.length) addMessage({ from: "note", text: "Welcome back. Carrying on where you left off." }, false);
-    introduced = log.length > 0;
-    advance();
+    for (const m of log) addMessage(m, false);
+    if (session.finished && !session.more) {
+      finish(log.length > 0);
+    } else {
+      if (log.length) addMessage({ from: "note", text: "Welcome back. Carrying on where you left off." }, false);
+      introduced = log.length > 0;
+      advance();
+    }
   }
   return () => {
     disposed = true;

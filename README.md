@@ -1,87 +1,86 @@
 # NOVA-T
 
-A science fair project on machine learning for tinnitus assessment. **NOVA-T** is an adaptive interview: it asks a patient one question at a time, choosing each question to learn the most about which type of tinnitus they have. It stops as soon as it is sure, then hands the audiologist a one-page profile with next steps.
+A science fair project on machine learning for tinnitus.
 
-**This is a prototype for education and demonstration. It is not a medical device and does not diagnose or treat anything.**
+**Research question:** can a reduced set of readily obtainable baseline patient characteristics predict individual tinnitus treatment response comparably to a model that uses the full set of clinical baseline information?
 
-## What it does
+The aim isn't the most accurate model possible. It is to test whether most of the predictive information already sits in a few things any patient can tell you. If so, future personalised tinnitus prediction may not always need specialised clinical tests.
 
-| Part | What it does | How |
+**This is a prototype for education and demonstration. It is not a medical device and does not diagnose, predict or recommend treatment for any real patient.**
+
+## Results in brief
+
+Details are in [docs/experiments.md](docs/experiments.md).
+
+**102 real patients who had 7 days of sound-masking therapy** (Cai et al. 2017, open data). Each model's predictions were made for patients it never trained on, using 5-fold cross-validation repeated 100 times.
+
+| Model | What it gets | AUC (95% interval) |
 |---|---|---|
-| **Interview** | A chat that asks about hearing, noise and the tinnitus, and understands answers typed in your own words | Information-gain question selection over a type model; on-device language rules |
-| **Six tinnitus types** | Types found in 1,264 real people with tinnitus, from their answers *and* their measured hearing | Latent class analysis of NHANES 2011-2020, number of types chosen by BIC |
-| **Hearing-loss estimate** | Chance of measurable hearing loss before any test, with honest confidence levels | Logistic regression on 9,127 NHANES adults (AUC 0.90) |
-| **Clinical features & warning signs** | Pulsing, one-sided, jaw/neck (somatosensory), Ménière's-like, middle-ear, distress; when to refer or scan | Fixed rules from NICE NG155, Michiels et al. 2018 and the Bárány Society, not AI |
-| **Measure** | A smart hearing test (about half the beeps of the clinical method), a jaw & neck test, and two research measures | Bayesian active learning; the measured result updates the type |
-| **Clinician summary** | A printable profile: type, hearing estimate, features, next steps linked to NICE recommendations | — |
-| **Replay a real case** | Interviews a real survey participant whom no model trained on, then reveals their real audiogram | The 140-person holdout |
+| **Reduced** | 4 characteristics: age, which ear, how long, THI questionnaire score | **0.69** (0.58-0.79) |
+| Full | 23 characteristics: the same 4 + audiogram, hearing thresholds, tinnitus pitch and loudness matching | 0.68 (0.57-0.78) |
+| Clinical tests only | the 19 clinical measurements | 0.53 (0.42-0.65) |
 
-Key results (details in [docs/experiments.md](docs/experiments.md)):
-- On average the interview asks **7.1 of 16 questions**.
-- It gets the same type as the full questionnaire plus the hearing test **77%** of the time (cross-validation), against 76% if every question is asked.
-- On **140 people no model ever saw**, it scored **79%** after 7.1 questions, and **AUC 0.86** for measured hearing loss.
+- **Full minus reduced: -0.01 (95% interval -0.09 to +0.07).** The pre-set test (upper bound below +0.05) was not met. The reduced model was just as accurate in this data, but 102 patients can't prove it.
+- **Confidence.** The reduced model gives a verdict only when 9 in 10 of its 200 bootstrap versions agree. It gave a verdict for 47% of patients and was right 71% of the time. The full model gave a verdict for 36% (73% right).
+- **The interview.** It collects the 4 characteristics (28 questions including the THI). Tested on 123 real patients' answers, it needed **9.4 questions** on average and reached the same verdict as asking everything **94%** of the time.
 
-## Run the app
+## The app
 
-The app is plain HTML and JavaScript, with nothing to install, and it works offline (fonts are bundled). It needs a local web server because it loads its model files:
+| Page | What it shows |
+|---|---|
+| **Dashboard** | The research question, the answer so far, the evidence, and a way into the demo |
+| **Interview** | A chat that asks the most useful question each time, with a live prediction, range and confidence. It stops when more answers wouldn't change the verdict. You can also replay a real patient and see what really happened |
+| **Patients** | All 102 study patients: what each model predicted (without having trained on them) and the real outcome |
+| **Method** | The method in numbered steps, the results, the checks and the limitations |
+| **Clinician summary** | A printable page for the end of an interview |
+
+The app is plain HTML and JavaScript with nothing to install, and it works offline (fonts are bundled). It needs a local web server because it loads its model files:
 
 ```
 npm run serve          # or: python -m http.server 8000 --directory app
 ```
 
-Open <http://localhost:8000>. The hearing test needs headphones (wired works best). Answers are saved only in your browser.
+Open <http://localhost:8000>. Answers are saved only in your browser.
 
 ## Put it online (Vercel)
 
-`vercel.json` and `.vercelignore` publish only the `app/` folder as a static site, with no build step. The Python environment, raw data and analysis never leave the computer.
-
-```
-vercel deploy          # a preview URL
-vercel deploy --prod   # the production URL
-```
-
-On this PC, run `vercel` from PowerShell. In Git Bash the npm shim picks up a broken global `node` package.
+`vercel.json` and `.vercelignore` publish only the `app/` folder as a static site. The data and analysis never leave the computer. Pushing to `main` deploys production; other branches get preview deployments. On this PC, run `vercel` from PowerShell (in Git Bash the npm shim picks up a broken global `node` package).
 
 ## Reproduce the analysis
 
 ```
 python -m venv .venv
-.venv\Scripts\pip install -r requirements.txt      # macOS/Linux: .venv/bin/pip
-.venv\Scripts\python scripts\download_nhanes.py    # NHANES files -> data/raw/nhanes (git-ignored)
-.venv\Scripts\python analysis\train_triage.py      # Experiment 1 -> results/exp1_triage, app/models/triage.json
-.venv\Scripts\python analysis\tinnitus_types.py    # Experiment 2 -> results/exp2_types, app/models/types.json (about 2 min)
-.venv\Scripts\python analysis\audiogram_prior.py   # hearing-test prior -> app/models/audiogram_prior.json
-node analysis\simulate_hearing_test.mjs            # hearing-test validation (about 3 minutes)
-.venv\Scripts\python analysis\plot_hearing_test_sim.py
-npm test                                           # unit tests, including JavaScript-vs-Python checks
+.venv\Scripts\pip install -r requirements.txt     # macOS/Linux: .venv/bin/pip
+.venv\Scripts\python scripts\download_data.py     # both datasets -> data/raw (git-ignored), checksums verified
+.venv\Scripts\python analysis\treatment_response.py   # Experiment 1 -> results/exp1_response, app/models/response.json (about 3 min)
+.venv\Scripts\python analysis\thi_items.py            # Experiment 2A -> app/models/thi.json
+node analysis\simulate_interview.mjs                  # Experiment 2B -> results/exp2_interview, app/models/interview.json
+npm test                                              # unit tests, including JavaScript-vs-Python checks
 ```
-
-Run `train_triage.py` before `tinnitus_types.py`: the second one uses the hearing-loss model the first exports.
 
 ## Docs
 
-- [docs/experiments.md](docs/experiments.md): questions, methods and results for every experiment
-- [docs/dataset-selection.md](docs/dataset-selection.md): why NHANES, and the other datasets considered
-- [docs/fair-guide.md](docs/fair-guide.md): schedule, board layout, demo script, judge questions, rules checklist
+- [docs/experiments.md](docs/experiments.md): questions, methods and results
+- [docs/dataset-selection.md](docs/dataset-selection.md): why these datasets, cleaning decisions, what else was considered
+- [docs/fair-guide.md](docs/fair-guide.md): the method in five steps, board layout, demo script, judge questions, rules checklist
 
 ## Project layout
 
 ```
 app/            the web app (index.html, css/, fonts/, js/, models/)
-  js/lib/       pure logic, unit-tested in Node: types, interview, clinical rules, language rules, red flags,
-                hearing-loss model, audiometry, pitch match
-  js/pages/     home, interview, measure, clinician summary, types, how it works
+  js/lib/       pure logic, unit-tested in Node: the model (response.js), the THI (thi.js), the interview engine
+                (intake.js), language rules (nlu.js), red flags (redflags.js), maths helpers (stats.js)
+  js/pages/     dashboard, interview, patients, method, clinician summary
 analysis/       Python and Node scripts for the experiments
 results/        figures and numbers for the board
 scripts/        data download
 tests/          JavaScript unit tests and fixtures exported by the analysis
-archive/        the earlier wristband and sound-therapy work (out of scope since 2026-11-29)
+archive/        earlier phases: the NHANES tinnitus-types interview, and the wristband and sound-therapy work
 ```
 
 ## Safety and ethics
 
-- Warning signs are handled by fixed rules from the NICE guideline, not by AI. Anything about self-harm gets crisis contacts straight away.
-- The app says how sure it is, and its confidence was checked against real outcomes.
-- Typed answers are understood on the device. Nothing is uploaded.
-- No other people were tested. Under ISEF rules that would need ethics (IRB) approval first.
-- The replay demo uses public, de-identified NHANES records, with no IDs.
+- Both datasets are public, anonymous and openly licensed (CC0 and CC BY 4.0). No other people were tested; under ISEF rules that would need IRB approval first.
+- The interview starts with a safety check using fixed rules from the NICE guideline NG155, not AI. Anything about self-harm gets crisis contacts straight away.
+- Every prediction shows its range and says "can't tell" when the model versions disagree.
+- Typed answers are understood on the device. Nothing is uploaded, and no AI service is called.

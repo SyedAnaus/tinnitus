@@ -67,6 +67,8 @@ const ICONS = {
   user: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0",
   printer: "M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z",
   trash: "M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13",
+  skip: "M5 5l9 7-9 7zM18 5v14",
+  chart: "M4 20V10m6 10V4m6 16v-7m4 7H3",
 };
 
 export function icon(name) {
@@ -117,20 +119,18 @@ export function progressBar(fraction) {
 
 export const pct = (p, digits = 0) => `${(p * 100).toFixed(digits)}%`;
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+export const auc = (v) => v.toFixed(2);
+// Coordinate width for charts that need to stay readable on a phone.
+export const chartWidth = () => (window.innerWidth < 560 ? 360 : 640);
+// A signed number with a true minus sign: +0.07, −0.01.
+export const signed = (v, digits = 2) => {
+  const text = Math.abs(v).toFixed(digits);
+  return Number(text) === 0 ? text : `${v < 0 ? "−" : "+"}${text}`;
+};
 
 export function hz(f) {
   return f >= 1000 ? `${(f / 1000).toFixed(f >= 10000 ? 1 : 2).replace(/\.?0+$/, "")} kHz` : `${Math.round(f)} Hz`;
 }
-
-const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
-
-export function noteName(f) {
-  const midi = Math.round(69 + 12 * Math.log2(f / 440));
-  return `${NOTES[((midi % 12) + 12) % 12]}${Math.floor(midi / 12) - 1}`;
-}
-
-// Type colours are CSS variables (--t1 ... --t6), so they follow the theme.
-export const typeColor = (type) => `var(--${type.id.toLowerCase()})`;
 
 // Hover/focus tooltips for chart marks: any element with a data-tip attribute.
 export function enableTooltips() {

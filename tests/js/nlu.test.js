@@ -1,72 +1,62 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { understand } from "../../app/js/lib/nlu.js";
+import { durationOption, understand } from "../../app/js/lib/nlu.js";
 
-test("reads a typical description", () => {
-  const { answers } = understand("I'm a 52 year old woman. I've had a high-pitched ringing in my left ear for about 3 years. "
-    + "It's worse at night and gets louder when I clench my jaw. I worked in a factory for 20 years.");
-  assert.equal(answers.age, 52);
-  assert.equal(answers.sex, "female");
-  assert.equal(answers.sound, "tone");
-  assert.equal(answers.side, "left");
-  assert.equal(answers.tinnitus_duration, "1to4y");
-  assert.equal(answers.tinnitus_sleep, "yes");
-  assert.equal(answers.somatic_modulation, "yes");
-  assert.equal(answers.work_noise_years, "15y");
+const story = { id: "story", kind: "text" };
+const q = (id, options = []) => ({ id, kind: "single", options: options.map((o) => ({ id: o, label: o })) });
+
+test("a description fills in age, ear and how long", () => {
+  const r = understand("I'm 58, constant ringing in my left ear for 2 years", { expecting: story });
+  assert.equal(r.answers.age, 58);
+  assert.equal(r.answers.side, "left");
+  assert.equal(r.answers.duration, "gt3m");
 });
 
-test("doesn't confuse age, work years and tinnitus years", () => {
-  const { answers } = understand("I worked construction for 8 years, and I have had a ringing for two years now");
-  assert.equal(answers.tinnitus_duration, "1to4y");
-  assert.equal(answers.work_noise_years, "5to14y");
-  assert.equal(answers.age, undefined);
+test("ages are not mistaken for durations", () => {
+  const r = understand("I'm a 45-year-old and it started 2 weeks ago", { expecting: story });
+  assert.equal(r.answers.age, 45);
+  assert.equal(r.answers.duration, "lt1m");
 });
 
-test("respects negation", () => {
-  const { answers } = understand("No dizziness, never had ear infections, and I sleep fine.");
-  assert.equal(answers.ear_symptoms, undefined);
-  assert.equal(answers.ear_infections, "no");
-  assert.equal(answers.tinnitus_sleep, "no");
+test("duration options follow the study's groups", () => {
+  assert.equal(durationOption(0.5), "lt1m");
+  assert.equal(durationOption(2), "1to3m");
+  assert.equal(durationOption(3), "1to3m");
+  assert.equal(durationOption(6), "gt3m");
 });
 
-test("'can't sleep' and 'can't concentrate' are impacts, not negations", () => {
-  const { answers } = understand("It's constant, I can't sleep and can't concentrate at work");
-  assert.equal(answers.tinnitus_sleep, "yes");
-  assert.deepEqual(answers.impact, ["concentration"]);
-  assert.equal(answers.tinnitus_frequency, "always");
+test("a description never fills in single THI questions (people only mention the symptoms they have)", () => {
+  const r = understand("It keeps me awake at night and makes me anxious and frustrated.", { expecting: story });
+  assert.ok(!Object.keys(r.answers).some((id) => /^thi\d+$/.test(id)));
 });
 
-test("pulsing in time with the heartbeat", () => {
-  const { answers } = understand("A whooshing sound in time with my heartbeat, mostly in the right ear");
-  assert.equal(answers.sound, "pulse");
-  assert.equal(answers.heartbeat, "yes");
-  assert.equal(answers.side, "right");
+test("yes, sometimes and no answers to a THI question", () => {
+  const item = { id: "thi7", kind: "single", options: [] };
+  assert.equal(understand("yeah definitely", { expecting: item }).expected, "yes");
+  assert.equal(understand("only occasionally", { expecting: item }).expected, "sometimes");
+  assert.equal(understand("not really", { expecting: item }).expected, "no");
+  assert.equal(understand("I'm not sure", { expecting: item }).expected, "unsure");
 });
 
-test("'left' as a verb isn't an ear", () => {
-  assert.equal(understand("I left my job last year").answers.side, undefined);
+test("a THI total can be typed", () => {
+  assert.equal(understand("My THI score was 56").answers.thi_total, 56);
+  assert.equal(understand("thi 34").answers.thi_total, 34);
+  assert.equal(understand("this is fine").answers.thi_total, undefined);
 });
 
-test("self-harm is caught whatever the question", () => {
-  const q = { id: "tinnitus_problem", options: [{ id: "big", label: "A big problem" }] };
-  assert.equal(understand("honestly I don't want to live like this", { expecting: q }).crisis, true);
+test("one-word answers to the ear and duration questions", () => {
+  assert.equal(understand("both", { expecting: q("side", ["left", "right", "both"]) }).expected, "both");
+  assert.equal(understand("the right one", { expecting: q("side", ["left", "right", "both"]) }).expected, "right");
+  assert.equal(understand("a few weeks", { expecting: q("duration") }).expected, "lt1m");
+  assert.equal(understand("years", { expecting: q("duration") }).expected, "gt3m");
+});
+
+test("crisis language is always caught", () => {
+  assert.equal(understand("some days I want to die").crisis, true);
   assert.equal(understand("it's annoying").crisis, false);
 });
 
-test("short replies to the current question", () => {
-  const yesNo = { id: "ear_infections", options: [{ id: "no", label: "No" }, { id: "yes", label: "Yes" }] };
-  assert.equal(understand("yeah", { expecting: yesNo }).expected, "yes");
-  assert.equal(understand("nope", { expecting: yesNo }).expected, "no");
-  assert.equal(understand("no idea", { expecting: yesNo }).expected, "unsure");
-  const duration = { id: "tinnitus_duration", options: [{ id: "lt3m", label: "Less than 3 months" }, { id: "10y", label: "10 years or more" }] };
-  assert.equal(understand("since I was a kid", { expecting: duration }).expected, "10y");
-  const freq = { id: "tinnitus_frequency", options: [{ id: "daily", label: "At least once a day" }, { id: "always", label: "Almost always" }] };
-  assert.equal(understand("almost always", { expecting: freq }).expected, "always");
-});
-
-test("sudden hearing loss in free text raises the urgent flag", () => {
-  assert.ok(understand("I woke up one morning and couldn't hear out of my right ear").flags.includes("sudden_hearing_loss"));
-  assert.deepEqual(understand("my hearing has been slowly getting worse for years").flags, []);
-  assert.ok(understand("I suddenly lost my hearing in my right ear last week").flags.includes("sudden_hearing_loss"));
+test("red flags in free text", () => {
+  assert.deepEqual(understand("I suddenly lost my hearing overnight").flags, ["sudden_hearing_loss"]);
 });

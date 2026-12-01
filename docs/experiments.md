@@ -1,238 +1,238 @@
 # Experiments
 
-The project question: **tinnitus is subjective and differs from person to person. Can machine learning help an audiologist know, before the appointment, which kind of tinnitus a patient probably has, how sure that is, and what to check?**
+**Research question.** Can a reduced set of readily obtainable baseline patient characteristics predict individual tinnitus treatment response comparably to a model that uses the full set of clinical baseline information?
 
-| # | Question | Kind of evidence | Status |
+The aim is not to build the most accurate model possible. It is to test whether most of the predictive information is already in a few things any patient can tell you. If it is, future personalised tinnitus prediction may not always need specialised clinical tests.
+
+| # | Question | Data | Status |
 |---|---|---|---|
-| 1 | Can a short questionnaire predict **measured** hearing loss, with honest confidence levels? | Real data: 9,127 NHANES adults | Done |
-| 2 | Are there distinct **types** of tinnitus in real data, and can an **adaptive interview** identify a person's type with fewer questions? | Real data: 1,264 NHANES adults with tinnitus, plus 140 held out | Done |
-| — | Does the Bayesian hearing test need fewer beeps than the clinical method? | Simulation with 300 real NHANES audiograms | Done |
+| 1 | Does a model given 4 readily obtainable characteristics predict response to sound therapy as well as one given all 23? How sure can each prediction be? | 102 real patients with a treatment outcome (Cai et al. 2017) | Done |
+| 2 | Can a chat interview collect those characteristics with fewer questions and reach the same verdict? | 123 real patients' item-by-item THI answers (Cheon 2024) | Done |
 
-Every number below comes from the scripts in `analysis/`. The random seeds are fixed, so re-running them gives the same results.
-
-**The holdout.** Before anything was trained, 10% of the adults with tinnitus and a complete audiogram (140 people) were set aside (`nhanes.holdout_seqns`, seed 2026). No model in this project trained on them. They are used once, for the final test in Experiment 2, and by the app's "Replay a real case" demo.
-
-The wristband and relief experiments from the earlier version of the project are in `archive/` (see [archive/README.md](../archive/README.md)).
+Every number below comes from the scripts in `analysis/`. The random seeds are fixed, so re-running them gives the same results. The earlier NHANES "tinnitus types" phase of the project is in `archive/nhanes-types/` (see [archive/README.md](../archive/README.md)).
 
 ---
 
-## Experiment 1 — Predicting measured hearing loss from a questionnaire
+## Experiment 1: reduced vs full information
 
-**Question.** Tinnitus has no objective test, but hearing loss does, and people with tinnitus often have hearing loss without knowing it. Can 16 questions predict the result of a professional hearing test?
+### Hypothesis
 
-**Hypothesis.** A model using the full questionnaire will predict measured hearing loss better than age and sex alone (higher AUC), and its probabilities will be well calibrated.
+The reduced model's AUC will be within **0.05** of the full model's.
 
-**Data.** NHANES 2011-2012, 2015-2016 and 2017-March 2020 (CDC): 9,127 adults aged 20-80, with hearing measured by trained examiners in a sound booth. 1,331 reported tinnitus. The holdout is excluded. See [dataset-selection.md](dataset-selection.md).
+This margin was fixed before the comparison was run. The reduced model counts as "comparable" if the upper end of the 95% interval for the full model's advantage (AUC full minus AUC reduced) is below +0.05.
 
-**What was predicted.**
-- *Hearing loss:* better-ear average at 0.5/1/2/4 kHz ≥ 20 dB HL (WHO 2021). Prevalence 22.4%.
-- *High-frequency hearing loss:* worse-ear average at 3/4/6 kHz ≥ 25 dB HL. Prevalence 42.2%.
+### Data
 
-**Method.** Three models, each scored with 5-fold cross-validation, so every prediction is for a person the model did not train on:
-1. Baseline: logistic regression on age and sex.
-2. Questionnaire model: logistic regression on all 16 answers. The app uses this one.
-3. Gradient-boosted trees on all 16 answers, as a more complex comparison.
+Cai et al. 2017 (*BMJ Open* 7:e018050) published anonymous records of 102 patients at Sun Yat-sen Memorial Hospital, China (Dryad, doi:10.5061/dryad.6c1s4, licence CC0). See [dataset-selection.md](dataset-selection.md).
 
-The 95% confidence intervals come from 1,000 bootstrap resamples. Calibration is measured by the slope of outcome vs. predicted log-odds, where 1.00 is perfect.
+Who was included:
+- tinnitus for more than 2 weeks;
+- mild to severe sensorineural hearing loss;
+- no conductive hearing loss, middle-ear surgery, head trauma or vascular pulsatile tinnitus.
 
-**Results.**
+What was measured before treatment:
+- the Tinnitus Handicap Inventory (THI): 25 questions, scored 0-100;
+- a pure-tone audiogram in both ears, from 125 to 8000 Hz;
+- the audiogram's shape;
+- tinnitus pitch and loudness matching.
 
-| Model | Hearing loss AUC | …with tinnitus | High-frequency loss AUC | …with tinnitus |
-|---|---|---|---|---|
-| Age + sex only | 0.875 (0.867-0.883) | 0.834 | 0.873 (0.866-0.880) | 0.875 |
-| **Questionnaire (app)** | **0.901 (0.894-0.908)** | **0.870** | **0.890 (0.883-0.897)** | **0.891** |
-| Gradient-boosted trees | 0.895 (0.888-0.902) | 0.858 | 0.886 (0.878-0.893) | 0.883 |
+The treatment was 7 days of sound masking: narrow-band noise through headphones, 4-6 times a day for 20-30 minutes.
 
-Calibration slope for the app model: 0.98 for both targets. Gradient boosting was overconfident (0.87 and 0.89).
+**Outcome.** A patient "responded" if their THI improved by 7 or more points (the study's definition). 51 of 102 responded.
 
-What each confidence level means (hearing loss, out-of-fold predictions):
+**Cleaning decisions**, made before any model was fitted:
+- `VASpre`, a 1-10 rating, is not used. The paper never defines it, and it correlates 0.96 with the THI, so it adds no new information.
+- Sex is only in the file as a summary table, not per patient, so no model can use it.
+- The SPSS file also holds summary tables from the paper's chi-squared tests. These were ignored.
+- Five patients have exactly the same tinnitus-ear audiogram, which looks like a copying error. They were kept, and a sensitivity analysis leaves them out.
 
-| App says | Probability range | People | Actually had hearing loss |
-|---|---|---|---|
-| Unlikely | 0-15% | 5,475 | 4.3% |
-| Possible | 15-40% | 1,630 | 25.9% |
-| Likely | 40-70% | 1,067 | 52.3% |
-| Very likely | 70-100% | 955 | 86.5% |
+### The two models
 
-Flagging everyone at "Possible" or above catches 88.4% of people with hearing loss (sensitivity), clears 73.9% of people without it (specificity), and flags 40% of everyone.
-
-Figures: `results/exp1_triage/roc.png`, `calibration.png`, `confidence_levels.png`, `odds_ratios.png`.
-
-**Conclusion.** The hypothesis is supported. The questionnaire adds real information beyond age, and the gain is largest for people with tinnitus (0.83 → 0.87). The simple model matched the complex one and was better calibrated, so the app uses the model that can explain itself.
-
-**How the app uses it now.** In the interview, not every question gets asked. Unanswered questions are filled in using Experiment 2's type model, and the average of the logistic function over those possible answers is worked out exactly enough with the probit approximation (`types.lossProbability`, matched to Python within 10⁻⁹ by the tests).
-
-Reproduce: `python analysis/train_triage.py`
-
----
-
-## Experiment 2 — Types of tinnitus and the adaptive interview
-
-### Part A: are there types?
-
-**Question.** Tinnitus is described as heterogeneous. Do people with tinnitus fall into distinct groups when you look at their answers *and* their measured hearing together?
-
-**Data.** 1,264 NHANES adults (20+) who had tinnitus in the past year and a complete audiogram (7 frequencies, both ears); 140 more are the holdout.
-
-**What the model sees (20 indicators).**
-- About the person: age band (20-39, 40-59, 60-69, 70+), sex.
-- The 14 survey questions the app can ask: self-rated hearing, hearing across a quiet room, trouble in noise, frustration, 3+ ear infections, tinnitus duration, how often, only after loud sounds, bother at bedtime (AUQ270, new in this version), how big a problem, firearm rounds, years of loud work, shouting-loud work (a follow-up), loud leisure noise.
-- Measured hearing, which the interview never sees:
-  - speech-pitch loss grade: better-ear 0.5-4 kHz average below 20, 20-34, or 35+ dB HL (WHO 2021 grades);
-  - high-pitch grade: worse-ear 3-6 kHz average below 25, 25-44, or 45+ dB HL;
-  - a noise notch (Coles, Lutman & Buffin 2000);
-  - ears differing by 15+ dB.
-
-**Method.** Latent class analysis (LCA): each person belongs to one hidden type, and within a type the indicators are independent. Fitted by expectation-maximisation with add-one smoothing, from 40 random starts for each number of types (1-8). Missing answers are skipped, not guessed. The number of types was chosen by BIC. Types were sorted by measured hearing loss, and names were attached afterwards, each guarded by a check in the code that the name still fits.
-
-**Results.**
-
-| Types | BIC | Best fit found by |
+| | Characteristics | What they need |
 |---|---|---|
-| 4 | 47,146.5 | 35% of starts |
-| 5 | 47,063.7 | 50% |
-| **6** | **47,062.8** | 25% |
-| 7 | 47,154.5 | 18% |
+| **Reduced** | 4: age, which ear, how long they have had tinnitus (under 1 month, 1-3 months, over 3 months), THI score | A conversation or a form. No equipment |
+| **Full** | 23: the same 4, plus audiogram shape, hearing threshold of the tinnitus ear, tinnitus pitch match, loudness match, match type (tone or noise), and the thresholds at 7 frequencies in both ears (14) | A sound booth, an audiometer and a trained tester |
+| *Clinical only* | 19: the full model without the 4 readily obtainable characteristics | (a reference point) |
 
-| Type | Share | Average age | In brief |
+**Algorithm.** Both models use the same algorithm, so the only difference is the information.
+- It is logistic regression with an L2 penalty. The inputs are standardised, and options are one-hot coded against the most common one.
+- The penalty strength was chosen from 16 values (10⁻³ to 10²) by an inner 5-fold cross-validation on the training patients only.
+- Logistic regression was chosen because every coefficient can be read and explained.
+
+### Fair test
+
+- **Cross-validation.** The test was 5-fold cross-validation repeated 100 times with different random splits. Every prediction is for a patient the model did not train on.
+- **Paired comparison.** Both models always got the same splits, so the comparison is paired.
+- **Reported numbers.** Each patient's 100 out-of-fold predictions were averaged. The reported AUC is for these averages.
+- **Confidence intervals.** The 95% intervals come from 2,000 bootstrap resamples of the patients, paired for the difference.
+
+### Results
+
+| Model | AUC (95% interval) | Accuracy at 50% | Calibration slope |
 |---|---|---|---|
-| T1 Occasional, healthy hearing | 24% | 40 | Normal audiogram, tinnitus comes and goes, rarely a big problem |
-| T2 Hearing struggles, normal audiogram | 17% | 43 | Normal audiogram but 69% report hearing trouble; more often bothersome; disturbs sleep |
-| T3 Age-related, unnoticed loss | 16% | 64 | 90% women; 45% have measured loss but only 28% report hearing trouble |
-| T4 Noise-exposed, coping well | 16% | 57 | 99% men, loud work and shooting, high-pitch loss, seldom a big problem |
-| T5 Hearing loss, often uneven | 12% | 63 | 83% women, clear loss they notice, 29% have ears differing by 15+ dB |
-| T6 Noise-damaged, high impact | 15% | 61 | 98% men, heavy noise, marked high-pitch loss, 66% say it's a moderate or big problem |
+| **Reduced (4)** | **0.69 (0.58-0.79)** | 64% | 0.99 |
+| Full (23) | 0.68 (0.57-0.78) | 63% | 0.94 |
+| Clinical only (19) | 0.53 (0.42-0.65) | 51% | -0.12 |
 
-- Separation: entropy R² 0.85.
-- Stability: refitted on 20 bootstrap samples, the groups matched the main solution with an adjusted Rand index of 0.68 on average (range 0.43-0.82).
+- **AUC(full) - AUC(reduced) = -0.01, 95% interval -0.09 to +0.07.** The upper end is above the pre-set +0.05, so the formal test is **inconclusive**: the reduced model was just as accurate in this data, but 102 patients are too few to rule out a small full-model advantage.
+- The reduced model scored higher in **73 of the 100** repeated cross-validations.
+- The two models made the same call (same side of 50%) for 75% of patients. Their predictions correlated 0.74.
+- The clinical measurements on their own predicted response little better than a coin flip (0.53, interval includes 0.5).
+- Both models' probabilities were honest. Patients given 70% responded about 70% of the time, and the calibration slopes were 0.99 and 0.94.
 
-Figures: `results/exp2_types/model_selection.png`, `type_audiograms.png`, `type_traits.png`.
+**Where the information is** (secondary models, each with a reason given in advance):
 
-**Conclusion.** Yes: there are clinically sensible types, and two are especially useful for an audiologist.
-- *T2* matches research on tinnitus with a normal audiogram ("hidden" hearing difficulty).
-- *T3* is hearing loss the person hasn't noticed.
+| Model | Characteristics | AUC (95% interval) |
+|---|---|---|
+| THI alone | 1 | 0.70 (0.60-0.80) |
+| Age + THI | 2 | 0.74 (0.64-0.83) |
+| Reduced | 4 | 0.69 (0.58-0.79) |
+| Age + audiogram shape + THI (the variables Cai et al. found significant)\* | 3 | 0.76 (0.66-0.86) |
+| Full without the 14 single-frequency thresholds | 9 | 0.71 (0.61-0.81) |
+| Full | 23 | 0.68 (0.57-0.78) |
 
-But BIC barely preferred 6 types over 5 (a difference under 1 point), and stability is moderate. The types are tendencies with fuzzy edges, not hard categories. A clinic study using the same method on 2,838 patients' audiograms found 8 hearing-pattern types (Langguth et al. 2017).
+\*These three variables were chosen by the original authors using these same 102 patients, so 0.76 is probably optimistic. It does suggest one clinical measure, the audiogram's shape, may add something. That would need testing on new patients.
 
-### Part B: can an adaptive interview find the type with fewer questions?
+**Robustness checks:**
 
-**Question.** If the app chooses each next question by expected information gain about the type, does it reach a reliable answer sooner than a fixed questionnaire?
-
-**Hypotheses.**
-1. Adaptive questioning reaches a given accuracy with fewer questions than the standard order and random order.
-2. A stopping rule can cut the interview roughly in half without losing accuracy.
-3. The app's stated confidence is honest (calibrated).
-
-**Method.** 5-fold cross-validation on the 1,264 people: the type model is refitted without each fifth, and each left-out person is "interviewed" by the computer using their real survey answers. Every strategy asks age and sex first. Then:
-- **adaptive:** the question with the highest expected information gain (the app);
-- **best fixed order:** one order for everyone, chosen greedily from the training folds;
-- **standard order:** the NHANES questionnaire order;
-- **random order.**
-
-"Right" means the interview's top type matches the type the model gives the person when it also sees their measured audiogram. Hearing loss is scored by AUC against their real hearing test. The stopping rule (stop when 90% sure, or when no question would add 0.05 bits) was chosen on these folds and then tested once on the holdout.
-
-**Results.**
-
-| Strategy | After 6 questions | After 9 questions | Questions to reach 95% of the full-questionnaire accuracy |
+| Check | Reduced | Full | Full - reduced |
 |---|---|---|---|
-| **Adaptive (app)** | **72.9%** | **77.1%** | **5** |
-| Best fixed order | 70.6% | 77.1% | 8 |
-| Standard order | 72.8% | 74.5% | 6 |
-| Random order | 61.4% | 67.2% | 12 |
-| *All 16 questions* | | | *76.3%* |
+| Main analysis | 0.69 | 0.68 | -0.01 (-0.09 to +0.07) |
+| Without the 5 copied audiograms (n = 97) | 0.66 | 0.64 | -0.01 (-0.11 to +0.08) |
+| Full model without the 14 single-frequency thresholds | 0.69 | 0.71 | +0.03 |
+| Random forests instead of logistic regression | 0.70 | 0.62 | -0.08 (-0.16 to 0.00) |
 
-With the stopping rule:
-- Interviews averaged **7.1 questions** (range 3-12, out of 16).
-- Agreement was **77.2%**, no worse than asking everything (76.3%).
-- Hearing-loss AUC was **0.861**, against 0.858 for every question.
+**Learning curve** (AUC when trained on fewer patients):
 
-Is the confidence honest? Each row is people grouped by how sure the app was when it stopped:
+| Training patients | 25 | 40 | 55 | 70 | 81 |
+|---|---|---|---|---|---|
+| Reduced | 0.63 | 0.64 | 0.66 | 0.68 | 0.68 |
+| Full | 0.56 | 0.59 | 0.63 | 0.65 | 0.67 |
 
-| App's confidence | People | Average confidence | Actually right |
+The full model does worse with few patients, because it has more to learn from the same data. It is still catching up at 81, so with many more patients it might pull ahead.
+
+**What moves the reduced model.** Odds ratios from the final, penalised model, with 95% bootstrap intervals:
+- THI: **1.42 per 10 points higher** (1.19-1.70).
+- Age: **0.75 per 10 years older** (0.58-0.93).
+- Which ear and how long had little effect, and their intervals include 1.
+
+### Confidence: knowing when not to answer
+
+**How it works.**
+- Each prediction comes from 200 versions of the model, each trained on a bootstrap resample of the patients.
+- A verdict ("likely" or "unlikely to benefit") is given only when at least 90% of the versions are on the same side of 50%. Otherwise the answer is "can't tell".
+- This rule was checked on patients the models never trained on: 20 cross-validation runs, with 100 bootstrap models inside each training fold.
+
+| | Patients given a verdict | Verdicts right | "Can't tell" patients right at 50% |
 |---|---|---|---|
-| under 50% | 87 | 44% | 44% |
-| 50-70% | 253 | 60% | 55% |
-| 70-85% | 257 | 78% | 82% |
-| 85-95% | 554 | 91% | 87% |
-| 95%+ | 113 | 96% | 93% |
+| **Reduced** | **47%** | **71%** | 59% |
+| Full | 36% | 73% | 57% |
 
-Figures: `results/exp2_types/adaptive_vs_fixed.png` and `confidence_and_length.png`.
+The reduced model gave a confident verdict for more patients with about the same accuracy. The "can't tell" patients really were close to a coin flip, so the confidence signal means something.
 
-**Conclusion.**
-- Hypotheses 1 and 2 are supported. Adaptive questioning got there first, and the stopping rule asked fewer than half the questions with no loss of accuracy.
-- Hypothesis 3 is mostly supported: the confidence tracks accuracy closely, though it is a few points too sure above 85%.
-- Two honest surprises:
-  - The well-designed NHANES order was nearly as good early on, and the best fixed order caught up by 9 questions. Much of the gain comes from *knowing when to stop* for each person.
-  - More questions didn't always help: agreement peaked around 10 questions and dipped slightly after. This is a sign that the "independent within a type" assumption isn't exactly true.
+### Compared with rules of thumb
 
-### Part C: the final test
+None of these rules was fitted to the data.
 
-On the 140 holdout people, with the final model and the app's hearing-loss model:
-- **78.6% agreement** (95% CI 71.1-84.6%) after **7.1 questions** on average.
-- **Hearing-loss AUC 0.857** at the stop, and 0.857 with every question.
+| Rule | Right | Responders found | Non-responders cleared |
+|---|---|---|---|
+| THI above 50 (Koizumi et al.) | 65% | 59% | 71% |
+| THI 38 or more (moderate handicap or worse) | 71% | 82% | 59% |
+| Younger than 45 | 63% | 65% | 61% |
+| Reduced model, cut at 50% | 64% | 65% | 64% |
 
-These match the cross-validation, so the results weren't tuned to the folds.
+A single THI cut-off was right as often as the model. That supports the main finding: the information is in the questionnaire, not in the clinical tests. What the model adds is:
+- a probability for each person;
+- a range;
+- knowing when it can't tell.
 
-**Limitations.**
-- The answers and tinnitus are self-reported, and the types describe patterns that occur together, not causes.
-- NHANES is a US sample from one point in time, and survey weights weren't used.
-- NHANES has no questions on pulsing, one-sided, jaw-related or dizzy tinnitus, so the app handles those with rules (below), not data.
-- Even with every question, the questionnaire matches the hearing-test type only about 3 times in 4, which is why the app offers a hearing test.
+### Conclusion
 
-Reproduce: `python analysis/train_triage.py`, then `python analysis/tinnitus_types.py` (about 2 minutes). `npm test` checks that the app's JavaScript gives the same probabilities, information gains, hearing-loss estimates and question order as Python.
+Four characteristics a patient can tell you predicted response to sound therapy as well as 23 characteristics including a full hearing test. The clinical tests added little on their own. The hypothesis is **supported in this data but not proven**: the 95% interval for the difference (-0.09 to +0.07) is too wide to rule out a full-model advantage of up to 0.07. A larger study would settle it.
+
+### Limitations
+
+- 102 patients from one hospital in China, most with tinnitus for under a month. Results may not hold for long-standing tinnitus or in other countries.
+- One treatment (7 days of sound masking) and one outcome (a 7-point THI change). Other treatments (hearing aids, CBT) may depend on different things.
+- The groups are exactly 51 and 51 and exactly balanced by ear. That suggests the patients were selected, so the 50% response rate may not be the real-world rate.
+- Patients with higher THI scores have more room to improve by 7 points, so part of the THI's predictive power is built into the outcome.
+- No new patients or audiologists were tested. That would need ethics (IRB) approval.
+
+Figures: `results/exp1_response/auc_comparison.png`, `roc.png`, `calibration.png`, `agreement.png`, `learning_curve.png`, `confidence.png`, `odds_ratios.png`.
+
+Reproduce: `python analysis/treatment_response.py` (about 3 minutes).
 
 ---
 
-## Validation — Bayesian hearing test vs. the clinical method (simulation)
+## Experiment 2: the adaptive interview
 
-**Question.** Does choosing each beep by expected information gain need fewer beeps than the standard clinical method (modified Hughson-Westlake), with similar accuracy?
+The app's chat collects the reduced model's 4 characteristics. The THI alone is 25 questions, so 28 questions in all. Can it ask fewer and still reach the same verdict?
+
+### Part A: the THI question order
+
+**Data.** Cheon 2024 (Zenodo, doi:10.5281/zenodo.11634886, CC BY 4.0): 123 patients at Korean medicine clinics who answered all 25 THI questions. There is no treatment outcome.
 
 **Method.**
-- 300 virtual listeners, each with a real NHANES audiogram plus a random offset of up to ±2.5 dB, so true thresholds don't sit on the clinic's 5 dB grid.
-- Each listener responds randomly according to a psychometric function.
-- Two scenarios:
-  - *as modelled*: listeners behave as the app assumes.
-  - *messier*: shallower psychometric function, 6% false alarms and 6% misses.
+- **The model.** The 25 answers (0 / 2 / 4) were modelled as a multivariate normal distribution, with Ledoit-Wolf shrinkage of the covariance. Given some answers, the unanswered total then has a normal distribution worked out exactly (Gaussian conditioning).
+- **The order.** In this model the best order is the same for everyone. It was found greedily: each next item is the one that most reduces the uncertainty about the total.
+- **The check.** Everything was checked with 5-fold cross-validation: learned on 4/5 of the patients, tested on the rest.
+- **Honest ranges.** The model's own ranges were too narrow for new people, because picking the most informative items flatters them. Each spread was widened by the factor that made the 80% range hold the true total 80% of the time.
+- **Rescaling.** The Korean patients scored lower (mean THI 34) than the hospital patients (46), so the means and spread are rescaled to the hospital patients.
 
 **Results.**
+- **Learned order:** 21, 18, 11, 3, 22, 2, 24, 7, 10, 8, 14, 13, 19, 17, 9, 16, 25, 1, 5, 23, 20, 4, 6, 12, 15.
+- The first two items are "Because of your tinnitus, do you feel depressed?" and "Do you find it difficult to focus your attention away from your tinnitus?".
 
-| | Beeps (7 pitches) | Average error | Within 5 dB | Bias | 95% range contains truth |
-|---|---|---|---|---|---|
-| Bayesian, as modelled | **36.4** | **2.3 dB** | 90.1% | −0.05 dB | 95.9% |
-| Clinical, as modelled | 77.0 | 3.3 dB | 78.0% | +2.6 dB | — |
-| Bayesian, messier | **38.6** | **3.5 dB** | 76.0% | +0.03 dB | 84.0% |
-| Clinical, messier | 89.4 | 4.0 dB | 68.8% | +2.0 dB | — |
+| THI questions answered | 0 | 1 | 2 | 3 | 5 | 8 | 12 | 16 | 20 |
+|---|---|---|---|---|---|---|---|---|---|
+| Average error, learned order (points) | 20.4 | 12.9 | 9.3 | 7.4 | 6.3 | 5.7 | 4.2 | 2.7 | 1.6 |
+| Average error, printed order | 20.4 | 12.9 | 12.0 | 9.5 | 8.2 | 6.8 | 5.1 | 3.9 | 2.6 |
+| 80% range held the true total (learned, after widening) | 79% | 81% | 80% | 84% | 78% | 78% | 78% | 80% | 78% |
 
-**Conclusion.** About half the beeps, with smaller errors. In the app, the result goes straight into the type model (its measured hearing pattern replaces the estimate). Limitation: uncalibrated headphones add error that the simulation doesn't include.
+Before widening, the 80% ranges held the truth only 59-64% of the time after 8-16 answers.
 
-Reproduce: `python analysis/audiogram_prior.py`, then `node analysis/simulate_hearing_test.mjs`, then `python analysis/plot_hearing_test_sim.py`
+### Part B: does the interview reach the same verdict with fewer questions?
+
+**Method.**
+- **The real answers.** The app's own JavaScript interview engine was run on each of the 123 patients, using their real age, ear, duration and THI answers. Their THI model was learned without their fold.
+- **The model.** The treatment model is the app's, trained on the 102 hospital patients. None of them are in this dataset.
+- **Choosing questions.** Before each question, the engine works out, for every question it could ask, how likely the answer is to settle the final verdict. It asks the best one, and age always comes first.
+- **Answers not given yet.** These are filled in with what the study's patients looked like.
+- **Stopping rule.** The interview stops when it is 95% sure the remaining questions wouldn't change the verdict.
+- **Minimum THI answers.** A rule fixed in advance for robustness: the THI is never estimated from fewer than 5 of its answers, unless the THI couldn't change the verdict anyway.
+- **Reference.** The reference verdict is the one with all 28 answers.
+
+| Strategy | Questions (of 28) | Median | Same verdict as asking everything |
+|---|---|---|---|
+| **Adaptive (the app)** | **9.4** | 7 | **94.3%** (95% interval 89-97%) |
+| Fixed order (age, duration, ear, THI 1-25), same stopping rule | 12.2 | 8 | 95.9% (91-98%) |
+| Adaptive without the 5-answer minimum (check) | 7.2 | 5 | 93.5% (88-97%) |
+
+These patients were older and had tinnitus for longer than the hospital patients. With every question, their verdicts were:
+- 6 likely;
+- 40 can't tell;
+- 77 unlikely.
+
+So this tests whether stopping early changes the answer, not whether the answer is right (Experiment 1 tested that).
+
+**Conclusion.** The adaptive interview needed a third of the questions (9.4 of 28) and gave the same verdict 94% of the time. That is close to the 95% its stopping rule aims for. It needed 23% fewer questions than a fixed order, with a similar match rate (the difference is 2 patients).
+
+Figures: shown on the app's Method page. Numbers: `results/exp2_interview/summary.json`, `thi_prediction.json`, `interviews.csv`.
+
+Reproduce: `python analysis/thi_items.py`, then `node analysis/simulate_interview.mjs` (about a minute).
 
 ---
 
-## Rules, not machine learning
+## Safety rules (not machine learning)
 
-Some things shouldn't be learned from data:
-- safety decisions;
-- features NHANES never asked about.
+These use the same rules as before:
+- **Red flags.** The interview starts with a safety check of red flags from NICE guideline NG155 (2020), as fixed rules.
+- **Crisis messages.** Anything about self-harm in typed text gets crisis contacts straight away.
+- **Distress.** If the patient answers yes to THI items 5 or 23 (feeling desperate, or unable to cope), the app suggests talking to their doctor about the distress (NICE 1.5.4).
 
-These follow published rules, implemented in `app/js/lib/redflags.js` and `app/js/lib/clinical.js` and unit-tested.
-- **NICE guideline NG155 (2020).**
-  - Referral urgency: immediate (1.2.1-1.2.2), within 24 hours (1.2.3), within 2 weeks (1.2.5), refer (1.2.6) and consider referral (1.2.7).
-  - Imaging (1.4.6-1.4.9).
-  - Tympanometry (1.4.2) and measuring impact (1.3.1, 1.3.5).
-  - Hearing aids only when there is hearing loss (1.5.1-1.5.3), stepped psychological therapy (1.5.4), and no betahistine (1.5.5).
-  - NICE also advises against routine pitch and loudness matching (1.4.5), so the app labels its pitch match as a research measure.
-- **Michiels et al. 2018 (Trends in Hearing).** The international consensus features of somatosensory tinnitus.
-  - The app lists which features are present.
-  - It says "strongly suggests" only when two or more are present, because the panel warned that jaw and neck modulation alone can lead to over-diagnosis.
-- **Lopez-Escamez et al. 2015 (Bárány Society).** Probable Ménière's disease needs two or more spells of vertigo lasting 20 minutes to 24 hours, plus fluctuating ear symptoms.
+Free text is read on the device by keyword rules (`app/js/lib/nlu.js`). A description fills in age, ear, duration and a stated THI total, but never single THI questions. People mention the symptoms they have and not the ones they don't, so guessing questionnaire answers from a story would push the score up.
 
-Free-text answers are read on the device by keyword rules with negation handling (`app/js/lib/nlu.js`). Nothing is sent anywhere, and the app shows the person everything it understood.
+## What is real data, what is simulation
 
----
-
-## What is real data, what is simulation, what isn't done
-
-- **Real data:** Experiments 1 and 2, including the untouched holdout.
-- **Simulation:** the hearing-test comparison. It shows that the algorithm works under stated assumptions, not on real headphones.
-- **Not done, and shouldn't be without ethics approval:** testing the app on patients. The next step would be a study where audiologists see the profile before an appointment, and their own assessment is compared with it.
+- **Real data:** both experiments. Experiment 2 runs the app's engine on real patients' answers. It is a simulation only in the sense that no one typed into the app.
+- **Not done, and shouldn't be without ethics approval:** testing the app on new patients, or comparing it with audiologists' own predictions.

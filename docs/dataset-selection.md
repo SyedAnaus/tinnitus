@@ -1,107 +1,89 @@
-# Dataset selection (Phase 1)
+# Dataset selection
 
-_Last checked: 2026-11-28_
+_Last checked: 2026-12-01_
+
+## What the research question needs
+
+To test whether a reduced set of baseline characteristics predicts treatment response as well as the full clinical work-up, a dataset needs three things for the same patients:
+
+1. readily obtainable characteristics (things a patient can tell you);
+2. clinical measurements (hearing tests, tinnitus matching);
+3. a **treatment outcome**.
+
+Most open tinnitus data has only the first two. The project's earlier phase used the US NHANES survey, which has no treatment at all, so it could not answer this question. That work is in `archive/nhanes-types/`.
 
 ## Decision
 
-Use the **NHANES hearing data** from the US CDC (National Health and Nutrition Examination Survey), cycles **2011–2012, 2015–2016 and 2017–March 2020**.
+| Dataset | Used for | Patients | Licence |
+|---|---|---|---|
+| **Cai et al. 2017**, *BMJ Open* 7:e018050. Data: Dryad, [doi:10.5061/dryad.6c1s4](https://doi.org/10.5061/dryad.6c1s4) | Experiment 1: the reduced and full models, and the outcome | 102 | CC0 (public domain) |
+| **Cheon 2024**, Zenodo, [doi:10.5281/zenodo.11634886](https://doi.org/10.5281/zenodo.11634886) | Experiment 2: the order of the THI questions, and testing the interview | 123 | CC BY 4.0 |
 
-It is the only fully open dataset found where the standard tinnitus questions are paired with **measured** hearing tests at large scale. The alternatives are either small (around 100 people or fewer), locked behind applications, or have data-protection problems.
+`python scripts/download_data.py` downloads both files into `data/raw/` (git-ignored). It checks each against its published MD5 checksum.
 
-## Why NHANES is the most accurate open option
+## Cai et al. 2017: 102 patients with a treatment outcome
 
-- **Objective measurements, not just self-report.** Each participant had pure-tone audiometry (0.5, 1, 2, 3, 4, 6 and 8 kHz, both ears) done by trained examiners in a sound-isolated booth, plus otoscopy and tympanometry.
-- **Representative sample.** NHANES is a national probability sample, so it is not biased toward people who sought help at a clinic.
-- **Poolable across cycles.** The six tinnitus questions (AUQ191–AUQ280) and their answer codes are the same in all three cycles. The only wording difference is an interviewer prompt ("Would you say...") on AUQ280.
-- **Open and documented.** Public-domain government data with full codebooks and no sign-up. The CDC's data-use terms forbid trying to identify participants.
-- **Accepted by researchers.** NHANES has been used for peer-reviewed tinnitus studies (e.g. Shargorodsky, Curhan & Farwell, 2010, _American Journal of Medicine_).
+- **Who.** Patients at Sun Yat-sen Memorial Hospital, China, with:
+  - tinnitus for more than 2 weeks;
+  - mild to severe sensorineural hearing loss;
+  - no conductive loss, middle-ear surgery, head trauma or vascular pulsatile tinnitus.
+- **Treatment.** 7 days of intensive sound masking: narrow-band noise at 10 dB above the tinnitus level, through headphones, 4-6 times a day for 20-30 minutes.
+- **Outcome.** "Effective" if the THI improved by 7 or more points. 51 improved and 51 did not.
 
-## Verified sample sizes
+The file has one row per patient:
 
-Counted from the downloaded files: people who answered the tinnitus question **and** have a complete audiogram (all 7 frequencies, both ears). Counts are unweighted.
+| Group | Variables |
+|---|---|
+| Readily obtainable | age (14-82), tinnitus side (left 54, right 36, both 12), duration (under 1 month 68, 1-3 months 17, over 3 months 17), THI before treatment (2-92) |
+| Clinical | audiogram shape (flat 50, gently sloping 21, steeply sloping 24, other 7), hearing threshold of the tinnitus ear, tinnitus pitch match (low / middle / high), loudness match (dB), match type (pure tone / narrow-band noise), thresholds at 125-8000 Hz in the tinnitus ear and the other ear |
+| Outcome | effective / not effective |
 
-| Cycle | Ages | People | Tinnitus | Bothersome tinnitus\* |
-|---|---|---:|---:|---:|
-| 2011–2012 | 20–69 | 3,815 | 581 (15.2%) | 175 |
-| 2015–2016 | 20–69 | 4,262 | 616 (14.5%) | 219 |
-| 2017–Mar 2020 | 70+ | 945 | 207 (21.9%) | 76 |
-| 2017–Mar 2020 | 16–19 | 833 | 82 (9.8%) | 17 |
-| **Total** | | **9,855** | **1,486** | **487** |
+**Checks made before modelling**, and what was decided:
+- **`threshold` column.** It matches the paper's "hearing threshold in tinnitus ears" (mean 53.7 dB), and the per-frequency columns are the tinnitus ear (`effect…`) and the other ear (`uneff…`). Both were confirmed against the paper's Table 1 and text.
+- **`VASpre`.** This 1-10 rating is not defined anywhere in the paper and correlates 0.96 with the THI. **Not used.**
+- **Sex.** The file only has it as a summary table (for the paper's chi-squared test), not per patient. **Not available.**
+- **Copied audiograms.** Five patients have exactly the same tinnitus-ear audiogram (90/85/90/90/95/90/90 dB), which looks like a copying error. **Kept, flagged, and tested in a sensitivity analysis.**
+- **Selection.** The groups are exactly 51/51 and exactly balanced by ear (27/27, 18/18, 6/6). This suggests the patients were selected, so the 50% response rate may not be the real-world rate. **Reported as a limitation.**
+- **No direct identifiers.** The file has no names, dates or record numbers.
 
-\*Rated a "moderate", "big" or "very big" problem (AUQ280 ≥ 3). This is the Healthy People definition of bothersome tinnitus.
+## Cheon 2024: 123 patients' THI answers, item by item
 
-Sanity check: measured hearing loss (better-ear average of 0.5/1/2/4 kHz ≥ 20 dB HL, the WHO 2021 grading) is 2–3 times more common in people with tinnitus (30–32% vs 11–13% at ages 20–69). This matches the published literature.
+- **Who.** Tinnitus patients at Korean medicine clinics.
+- **What the file has:**
+  - age (23-65; ages appear to be capped at 65);
+  - sex, tinnitus direction, and duration in months;
+  - stress and insomnia;
+  - all 25 THI items (stored as 1-3, scored 0 / 2 / 4);
+  - BDI, AAQ-II and PSQI.
+- **What is used:** only the THI items, age, direction and duration.
+- **No direct identifiers.** The IDs are sequence numbers. The paper questionnaire had a name field, but names are not in the data file.
 
-## What the questionnaire contains
-
-Tinnitus questions. AUQ250–AUQ280 are only asked when AUQ191 is "yes".
-
-| Variable | Question (shortened) | Answers |
-|---|---|---|
-| AUQ191 | In the past 12 months, bothered by ringing, roaring or buzzing in the ears or head lasting 5+ minutes? | yes / no |
-| AUQ250 | How long have you been bothered by it? | under 3 months … 10+ years |
-| AUQ255 | How often in the past 12 months? | almost always … less than monthly |
-| AUQ260 | Only after loud sounds or loud music? | yes / no |
-| AUQ270 | Bothered by it when going to sleep? | yes / no |
-| AUQ280 | How much of a problem is it? | no problem … very big problem |
-
-Other questions answered by the same people, usable as model inputs: self-rated hearing, hearing in quiet and in noise, ear-infection and ear-tube history, hearing-aid use, firearm use, workplace and leisure noise exposure, hearing-protection use, age and sex.
-
-Other NHANES modules link to the same people by participant ID (`SEQN`) and exist in all three cycles: depression (PHQ-9, `DPQ`), sleep (`SLQ`), blood pressure (`BPQ`), diabetes (`DIQ`), medical conditions (`MCQ`), smoking (`SMQ`) and alcohol (`ALQ`).
-
-## How the data is used (updated 2026-11-29)
-
-- **Experiment 1** predicts measured hearing loss from the 16 questions, for 9,127 adults.
-- **Experiment 2** finds types of tinnitus among the 1,404 adults who reported tinnitus and have all 7 frequencies measured in both ears.
-  - It also uses AUQ270 (bothered at bedtime) and four measured-hearing indicators.
-- **The holdout:** 10% of those 1,404 people (140, chosen with a fixed seed) are kept out of every model. They are used only for the final test and the app's replay demo. See `nhanes.holdout_seqns`.
-- NHANES didn't ask about pulsing, one-sided, jaw-related tinnitus or dizziness. The app handles these with NICE NG155 and published criteria, not with the model.
-
-## What the model could predict
-
-Candidate labels for Phase 2:
-
-- **Bothersome tinnitus:** AUQ280 ≥ 3.
-- **Measured hearing loss:** better-ear average ≥ 20 dB HL. This gives an "audiogram recommended" flag, which a questionnaire alone cannot give today.
-- **Noise-induced pattern:** an audiometric notch at 3–6 kHz (exact definition to choose in Phase 2).
-- **Chronic tinnitus:** duration over a set threshold (AUQ250).
-
-## Limitations to state openly
-
-- Tinnitus itself is self-reported. There is no objective test for it, which is the gap this project is about.
-- The data is cross-sectional, so it shows associations, not causes.
-- Severity is a single 5-point question, not a validated scale such as the THI or TFI.
-- There are no questions on which ear, pulsatile tinnitus, sudden onset or dizziness. These red flags should be handled by fixed rules from clinical guidelines (e.g. NICE NG155), not by the ML model.
-- The 2011–2016 cycles cover ages 20–69. The 2017–2020 cycle covers only ages 16–19 and 70+.
-- Prevalence figures for the whole US population need the NHANES survey weights.
-- Earlier cycles (1999–2004) used a different tinnitus question with no 5-minute rule and no severity item, so they are not pooled.
+These patients were older and had tinnitus for longer than Cai's patients (102 of 123 for over 3 months; mean THI 34 against 46). That is why the THI model is rescaled to Cai's mean and spread, and why Experiment 2 tests only whether stopping early changes the verdict.
 
 ## Other datasets considered
 
-| Dataset | What it has | Access | Verdict |
-|---|---|---|---|
-| NHIS 2007 / 2014 hearing supplements (CDC) | About 36,700 adults (2014); tinnitus presence, duration and severity; self-report only | Open | Possible external check for a severity model later |
-| Smith et al. 2025, _Science Translational Medicine_ (Dryad) | 97 adults (50 controls, 47 with tinnitus and/or sound sensitivity); pupil, skin conductance, facial movement, EEG, THI | Open, CC0 (download in a browser) | Too small to train on, but a strong example of objective diagnosis for "future work" |
-| Mendeley EEG sets (kj443jc4yc, fj7sskjdt7) | 89 tinnitus patients + 14 controls with THI/HADS; 22 tinnitus + 15 controls | Open (kj443jc4yc is CC BY 4.0) | Small, and EEG can't be collected by questionnaire. Future-work material |
-| ICBT US trials (Figshare 19354781) | 449 tinnitus patients; TFI, THI-S, GAD-7, PHQ-9, ISI, EQ-5D | Open download | **Excluded.** The public file appears to contain participants' names, phone numbers and ZIP codes. Using it would make this a human-participants study that needs IRB review. Related files from the same trials (13646012, 15062718) were not checked |
-| KNHANES 2010–2012 (Korea) | About 25,500 adults; tinnitus questions + audiometry | Registration and data request | Possible external validation in another country, if access is granted |
-| TRI database, TrackYourTinnitus, UNITI trial, ESIT, UK Biobank, Lifelines | Rich clinical or app data | Application, collaboration or fees | Not available to a student project. UNITI says it will publish its trial data on Zenodo, but no release was found |
+| Dataset | What it has | Verdict |
+|---|---|---|
+| NHANES 2011-2020 (CDC) | About 1,400 adults with tinnitus, questionnaire + audiogram | No treatment or outcome. Used in the earlier phase (archived) |
+| UNITI randomised trial (*Nature Communications* 2025) | About 460 patients, 4 treatments, rich baseline data | Ideal, but not public: the trial says data will be released on Zenodo; none found on 2026-12-01 |
+| ICBT US trials (Figshare 19354781 and related files) | 449 patients, TFI, THI, GAD-7, PHQ-9 | **Excluded.** The public file appears to contain participants' names, phone numbers and ZIP codes. Using it would make this a human-participants study needing IRB review |
+| Rodrigo et al. 2022 (ASHA Figshare 21266487), "Predicting the outcomes of ICBT with ANN and SVM" | The same question with 228 ICBT patients | Supplementary PDFs only, no individual data |
+| tDCS randomised trial, *Frontiers in Psychiatry* 2022 (Figshare 21322470) | 39 patients | Too small to split into two models |
+| Cortical reorganisation during treatment (Dryad sh565) | 12 patients, MEG | Too small; brain scans |
+| TRI database, TrackYourTinnitus, ESIT, UK Biobank | Rich clinical or app data | Application, collaboration or fees: not available to a student project |
 
-## Getting the data
+Searches covered Dryad, Zenodo and Figshare (APIs) for "tinnitus" with treatment, therapy, trial, outcome and THI, plus web searches for open individual-patient tinnitus treatment data.
 
-```
-python scripts/download_nhanes.py
-```
+## Ethics
 
-This downloads the hearing questionnaire, audiometry and demographics files for the three cycles (about 32 MB) into `data/raw/nhanes/`, which is git-ignored.
+- Both datasets are public, anonymous and openly licensed, and no other people were tested. Under ISEF rules, analysing such data is generally exempt from IRB review. Confirm with your SRC.
+- The app shows the 102 patients' anonymous records, as published (CC0), and makes no attempt to identify anyone.
 
 ## Sources
 
-- NHANES codebooks: [AUQ_G (2011–12)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2011/DataFiles/AUQ_G.htm), [AUQ_I (2015–16)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2015/DataFiles/AUQ_I.htm), [P_AUQ (2017–20)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2017/DataFiles/P_AUQ.htm), [AUX_I audiometry (2015–16)](https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2015/DataFiles/AUX_I.htm)
-- [Healthy People: bothersome-tinnitus definition](https://health.gov/healthypeople/objectives-and-data/browse-objectives/sensory-or-communication-disorders/increase-proportion-adults-tinnitus-started-past-5-years-who-have-seen-specialist-hoscd-10/data-methodology)
-- [Smith et al. 2025 data (Dryad)](https://doi.org/10.5061/dryad.bzkh189nb) and [article](https://doi.org/10.1126/scitranslmed.adp1934)
-- Mendeley EEG datasets: [kj443jc4yc](https://data.mendeley.com/datasets/kj443jc4yc/2), [fj7sskjdt7](https://data.mendeley.com/datasets/fj7sskjdt7)
-- [ICBT US long-term data (excluded)](https://doi.org/10.6084/m9.figshare.19354781)
-- [UNITI trial results, _Nature Communications_ 2025](https://www.nature.com/articles/s41467-025-66165-1)
-- [TrackYourTinnitus 10-year study, _npj Digital Medicine_ 2025](https://www.nature.com/articles/s41746-025-01551-z)
+- [Cai et al. 2017, BMJ Open](https://doi.org/10.1136/bmjopen-2017-018050) and [data](https://doi.org/10.5061/dryad.6c1s4)
+- [Cheon 2024 dataset](https://doi.org/10.5281/zenodo.11634886)
+- [Newman, Jacobson & Spitzer 1996: the Tinnitus Handicap Inventory](https://doi.org/10.1001/archotol.1996.01890140029007)
+- [McCombe et al. 2001: THI severity grades](https://doi.org/10.1046/j.1365-2273.2001.00490.x)
+- [UNITI trial results, Nature Communications 2025](https://www.nature.com/articles/s41467-025-66165-1)
 - [ISEF human-participants rules](https://www.societyforscience.org/isef/international-rules/human-participants/)
